@@ -1,0 +1,16 @@
+[project]
+name = "buganle-resume-preview"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.34,<1",
+    "pymupdf>=1.25,<2",
+    "httpx>=0.28,<1",
+    "python-multipart>=0.0.20",
+    "playwright>=1.55,<2",
+    "psycopg[binary]>=3.2,<4",
+    "psycopg-pool>=3.2,<4",
+]
+[dependency-groups]
+dev = ["pytest>=8,<10"]

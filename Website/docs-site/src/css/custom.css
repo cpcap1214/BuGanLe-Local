@@ -1,0 +1,82 @@
+/* Matches the main site: cobalt action colour, navy ink, cool mist surfaces. */
+:root {
+  --ifm-color-primary: #2457f5;
+  --ifm-color-primary-dark: #1a4ae6;
+  --ifm-color-primary-darker: #1844d9;
+  --ifm-color-primary-darkest: #1638b4;
+  --ifm-color-primary-light: #3e6bf6;
+  --ifm-color-primary-lighter: #4b75f7;
+  --ifm-color-primary-lightest: #7092f9;
+  --ifm-font-color-base: #0b1a3a;
+  --ifm-heading-color: #0b1a3a;
+  --ifm-background-color: #f6f8fd;
+  --ifm-navbar-background-color: rgb(246 248 253 / 85%);
+  --ifm-navbar-shadow: none;
+  --ifm-global-radius: 16px;
+  --ifm-button-border-radius: 999px;
+  --ifm-code-border-radius: 8px;
+  --ifm-footer-background-color: #071330;
+  --ifm-footer-color: rgb(255 255 255 / 72%);
+  --ifm-footer-link-color: rgb(255 255 255 / 72%);
+  --ifm-footer-link-hover-color: #ffffff;
+  --ifm-footer-title-color: #ffffff;
+  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --ifm-line-height-base: 1.85;
+  --ifm-heading-line-height: 1.3;
+  --ifm-heading-font-weight: 800;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #8eaaff;
+  --ifm-background-color: #071330;
+  --ifm-font-color-base: #e6ecfb;
+  --ifm-heading-color: #ffffff;
+  --ifm-navbar-background-color: rgb(7 19 48 / 85%);
+}
+.navbar {
+  backdrop-filter: saturate(1.6) blur(16px);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  border-bottom: 1px solid rgb(11 26 58 / 6%);
+}
+.navbar__title {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.navbar__link {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.navbar__link:hover,
+.navbar__link--active {
+  background: #edf2fd;
+}
+[data-theme='dark'] .navbar__link:hover,
+[data-theme='dark'] .navbar__link--active {
+  background: rgb(255 255 255 / 8%);
+}
+.markdown h1,
+.docs-home h1 {
+  letter-spacing: -0.045em;
+  font-weight: 900;
+}
+.docs-home {
+  margin-block: 24px 64px;
+}
+.docs-home-panel {
+  padding: clamp(40px, 7vw, 96px) clamp(24px, 5vw, 72px);
+  border-radius: 32px;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgb(97 140 255 / 70%), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgb(36 87 245 / 55%), transparent 65%),
+    linear-gradient(140deg, #0b1d4d 0%, #071330 70%);
+  color: #ffffff;
+}
+.docs-home-panel h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(40px, 6vw, 80px);
+  line-height: 1.1;
+}
+.footer {
+  padding-block: 48px;
+}

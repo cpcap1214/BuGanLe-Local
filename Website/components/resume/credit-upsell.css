@@ -1,0 +1,82 @@
+.credit-upsell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--mist);
+  color: var(--ink);
+  text-align: left;
+}
+.credit-upsell > svg {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.credit-upsell > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.credit-upsell h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.credit-upsell p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.credit-upsell-action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 160ms ease;
+}
+.credit-upsell-action:hover {
+  background: var(--blue-deep);
+}
+.credit-upsell-action:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.credit-upsell-pending {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .credit-upsell {
+    flex-wrap: wrap;
+  }
+  .credit-upsell-action {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* Editor notification: the offer replaces the red error for exhausted credits. */
+.resume-studio .rs-upsell {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 4px #122c3a12, 0 14px 32px #122c3a26;
+}
+.resume-studio .rs-upsell > .credit-upsell {
+  flex: 1;
+  border: 0;
+}

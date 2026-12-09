@@ -1,0 +1,11 @@
+node_modules
+.git
+.openai
+.wrangler
+.env*
+design-qa
+design-qa.md
+README.md
+tsconfig.tsbuildinfo
+
+.taste-skill

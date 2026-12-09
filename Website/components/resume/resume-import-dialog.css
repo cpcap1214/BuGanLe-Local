@@ -1,0 +1,39 @@
+.resume-dialog.resume-cv-import {
+  width: min(620px, calc(100vw - 32px));
+  max-width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.rcv-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px dashed #c7d3ed;
+  border-radius: 16px;
+  background: #f7f9ff;
+}
+.rcv-file > svg { color: #2457f5; }
+.rcv-file > span { color: #586780; font-size: 14px; }
+.resume-cv-import .rcv-choose {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rcv-filename { overflow-wrap: anywhere; }
+.rcv-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.6;
+}
+.rcv-consent [data-slot='checkbox'] { flex-shrink: 0; margin-top: 3px; }
+.rcv-error { color: #b42318; }
+.rcv-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.resume-cv-import .rs-import-review { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .rcv-file { padding: 16px; }
+  .rcv-actions .resume-control { flex: 1 1 auto; }
+}

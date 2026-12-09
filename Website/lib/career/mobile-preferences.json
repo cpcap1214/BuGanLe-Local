@@ -1,0 +1,980 @@
+{
+  "roles": [
+    "軟體工程師",
+    "資料分析師",
+    "資料科學家",
+    "機器學習工程師",
+    "產品經理",
+    "專案經理",
+    "UI/UX 設計師",
+    "數位行銷",
+    "業務開發",
+    "財務分析師",
+    "人力資源",
+    "營運管理"
+  ],
+  "cities": [
+    "台北市",
+    "新北市",
+    "桃園市",
+    "台中市",
+    "台南市",
+    "高雄市",
+    "基隆市",
+    "新竹市",
+    "嘉義市",
+    "新竹縣",
+    "苗栗縣",
+    "彰化縣",
+    "南投縣",
+    "雲林縣",
+    "嘉義縣",
+    "屏東縣",
+    "宜蘭縣",
+    "花蓮縣",
+    "台東縣",
+    "澎湖縣",
+    "金門縣",
+    "連江縣"
+  ],
+  "specialTitles": [
+    "學生／新鮮人",
+    "目前待業中"
+  ],
+  "industries": [
+    "科技／軟體",
+    "金融科技",
+    "電子商務",
+    "人工智慧",
+    "半導體",
+    "顧問／專業服務"
+  ],
+  "experience": [
+    {
+      "value": "none",
+      "label": "無正職經驗"
+    },
+    {
+      "value": "less_than_one",
+      "label": "未滿 1 年"
+    },
+    {
+      "value": "one_to_two",
+      "label": "1–2 年"
+    },
+    {
+      "value": "zero_to_two",
+      "label": "0–2 年"
+    },
+    {
+      "value": "three_to_five",
+      "label": "3–5 年"
+    },
+    {
+      "value": "six_to_ten",
+      "label": "6–10 年"
+    },
+    {
+      "value": "more_than_ten",
+      "label": "10 年以上"
+    }
+  ],
+  "workModes": [
+    {
+      "value": "any",
+      "label": "不限"
+    },
+    {
+      "value": "remote_first",
+      "label": "遠端優先"
+    },
+    {
+      "value": "hybrid",
+      "label": "混合辦公"
+    },
+    {
+      "value": "onsite",
+      "label": "到班辦公"
+    }
+  ],
+  "skillCategories": [
+    {
+      "label": "軟體開發",
+      "skills": [
+        "Dart",
+        "Flutter",
+        "Swift",
+        "Kotlin",
+        "Java",
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Vue.js",
+        "Angular",
+        "Node.js",
+        "Spring Boot",
+        "C#",
+        ".NET",
+        "Go",
+        "Rust",
+        "C/C++",
+        "PHP",
+        "Ruby on Rails",
+        "REST API",
+        "GraphQL",
+        "微服務架構",
+        "軟體測試",
+        "測試自動化"
+      ]
+    },
+    {
+      "label": "資料與 AI",
+      "skills": [
+        "Python",
+        "SQL",
+        "R",
+        "Excel",
+        "資料分析",
+        "統計分析",
+        "資料視覺化",
+        "機器學習",
+        "深度學習",
+        "NLP",
+        "Computer Vision",
+        "生成式 AI",
+        "LLM",
+        "RAG",
+        "Prompt Engineering",
+        "PyTorch",
+        "TensorFlow",
+        "scikit-learn",
+        "Pandas",
+        "Spark",
+        "Airflow",
+        "dbt",
+        "Tableau",
+        "Power BI"
+      ]
+    },
+    {
+      "label": "雲端、維運與資安",
+      "skills": [
+        "AWS",
+        "Google Cloud",
+        "Azure",
+        "Docker",
+        "Kubernetes",
+        "Linux",
+        "Git",
+        "CI/CD",
+        "Terraform",
+        "Ansible",
+        "系統設計",
+        "資料庫設計",
+        "網路管理",
+        "可觀測性",
+        "網站可靠性工程",
+        "資訊安全",
+        "滲透測試",
+        "事件應變",
+        "身分與存取管理",
+        "雲端成本管理"
+      ]
+    },
+    {
+      "label": "產品與專案",
+      "skills": [
+        "產品策略",
+        "產品規劃",
+        "產品路線圖",
+        "需求分析",
+        "PRD 撰寫",
+        "敏捷開發",
+        "Scrum",
+        "專案管理",
+        "Jira",
+        "Notion",
+        "市場研究",
+        "競品分析",
+        "A/B Testing",
+        "指標設計",
+        "利害關係人管理",
+        "風險管理",
+        "流程設計",
+        "跨部門協作"
+      ]
+    },
+    {
+      "label": "設計與創意",
+      "skills": [
+        "Figma",
+        "使用者研究",
+        "UI 設計",
+        "UX 設計",
+        "互動設計",
+        "資訊架構",
+        "Wireframing",
+        "原型設計",
+        "Design System",
+        "易用性測試",
+        "平面設計",
+        "視覺設計",
+        "品牌設計",
+        "Adobe Photoshop",
+        "Adobe Illustrator",
+        "動態設計",
+        "3D 設計",
+        "影片剪輯"
+      ]
+    },
+    {
+      "label": "行銷與內容",
+      "skills": [
+        "數位行銷",
+        "內容行銷",
+        "社群行銷",
+        "SEO",
+        "SEM",
+        "Google Ads",
+        "Meta Ads",
+        "GA4",
+        "成長行銷",
+        "品牌策略",
+        "文案寫作",
+        "內容企劃",
+        "電子報行銷",
+        "CRM 行銷",
+        "行銷自動化",
+        "公關",
+        "活動企劃",
+        "媒體投放"
+      ]
+    },
+    {
+      "label": "業務與客戶成功",
+      "skills": [
+        "B2B 業務",
+        "B2C 業務",
+        "業務開發",
+        "陌生開發",
+        "顧問式銷售",
+        "解決方案銷售",
+        "商務談判",
+        "提案簡報",
+        "銷售預測",
+        "Pipeline 管理",
+        "Salesforce",
+        "客戶關係管理",
+        "客戶成功",
+        "客戶服務",
+        "產品展示",
+        "通路管理"
+      ]
+    },
+    {
+      "label": "金融與會計",
+      "skills": [
+        "財務分析",
+        "財務建模",
+        "會計",
+        "IFRS",
+        "稅務",
+        "審計",
+        "預算管理",
+        "成本分析",
+        "資金管理",
+        "投資研究",
+        "企業評價",
+        "風險分析",
+        "資產管理",
+        "證券分析",
+        "銀行作業",
+        "保險規劃",
+        "FinTech"
+      ]
+    },
+    {
+      "label": "人資與行政",
+      "skills": [
+        "招募",
+        "人才搜尋",
+        "面試設計",
+        "員工關係",
+        "薪酬福利",
+        "教育訓練",
+        "績效管理",
+        "組織發展",
+        "勞動法規",
+        "薪資作業",
+        "HRIS",
+        "雇主品牌",
+        "人才發展",
+        "行政管理",
+        "辦公室管理",
+        "活動執行"
+      ]
+    },
+    {
+      "label": "營運與供應鏈",
+      "skills": [
+        "營運管理",
+        "供應鏈管理",
+        "採購管理",
+        "庫存管理",
+        "物流管理",
+        "需求預測",
+        "生產排程",
+        "ERP",
+        "SAP",
+        "流程改善",
+        "品質管理",
+        "Lean",
+        "Six Sigma",
+        "供應商管理",
+        "成本控制",
+        "倉儲管理",
+        "營運分析",
+        "門市營運"
+      ]
+    },
+    {
+      "label": "製造與工程",
+      "skills": [
+        "AutoCAD",
+        "SolidWorks",
+        "機構設計",
+        "機械設計",
+        "電路設計",
+        "韌體開發",
+        "PCB 設計",
+        "PLC",
+        "自動化控制",
+        "製程工程",
+        "半導體製程",
+        "可靠度工程",
+        "失效分析",
+        "品質工程",
+        "ISO 9001",
+        "材料分析",
+        "量產導入",
+        "技術文件"
+      ]
+    },
+    {
+      "label": "醫療與生技",
+      "skills": [
+        "臨床研究",
+        "ICH-GCP",
+        "GMP",
+        "藥品查驗登記",
+        "醫學事務",
+        "生物資訊",
+        "生物統計",
+        "實驗設計",
+        "實驗室技術",
+        "醫療器材法規",
+        "公共衛生",
+        "護理",
+        "醫務管理",
+        "健康照護",
+        "藥物安全監視",
+        "科學文獻閱讀"
+      ]
+    },
+    {
+      "label": "顧問與法務",
+      "skills": [
+        "策略顧問",
+        "商業分析",
+        "問題拆解",
+        "個案分析",
+        "研究分析",
+        "合約審閱",
+        "法律研究",
+        "法遵",
+        "個資保護",
+        "洗錢防制",
+        "公司治理",
+        "政策分析",
+        "盡職調查",
+        "管理顧問",
+        "簡報製作",
+        "報告撰寫"
+      ]
+    },
+    {
+      "label": "語言與通用能力",
+      "skills": [
+        "英文",
+        "日文",
+        "韓文",
+        "德文",
+        "法文",
+        "西班牙文",
+        "溝通表達",
+        "團隊合作",
+        "問題解決",
+        "時間管理",
+        "領導管理",
+        "教學培訓",
+        "商務寫作",
+        "公開演說",
+        "遠端協作",
+        "衝突管理"
+      ]
+    }
+  ],
+  "roleSkills": {
+    "軟體工程師": [
+      "Git",
+      "JavaScript",
+      "TypeScript",
+      "REST API",
+      "SQL",
+      "系統設計",
+      "軟體測試",
+      "CI/CD"
+    ],
+    "資料分析師": [
+      "SQL",
+      "Excel",
+      "資料分析",
+      "統計分析",
+      "資料視覺化",
+      "Power BI",
+      "Tableau",
+      "Python"
+    ],
+    "資料科學家": [
+      "Python",
+      "SQL",
+      "統計分析",
+      "機器學習",
+      "scikit-learn",
+      "Pandas",
+      "A/B Testing",
+      "資料視覺化"
+    ],
+    "機器學習工程師": [
+      "Python",
+      "機器學習",
+      "深度學習",
+      "PyTorch",
+      "TensorFlow",
+      "LLM",
+      "Docker",
+      "Kubernetes"
+    ],
+    "產品經理": [
+      "產品策略",
+      "產品規劃",
+      "PRD 撰寫",
+      "使用者研究",
+      "資料分析",
+      "A/B Testing",
+      "指標設計",
+      "跨部門協作"
+    ],
+    "專案經理": [
+      "專案管理",
+      "敏捷開發",
+      "Scrum",
+      "Jira",
+      "風險管理",
+      "流程設計",
+      "利害關係人管理",
+      "跨部門協作"
+    ],
+    "UI/UX 設計師": [
+      "Figma",
+      "使用者研究",
+      "UI 設計",
+      "UX 設計",
+      "互動設計",
+      "原型設計",
+      "Design System",
+      "易用性測試"
+    ],
+    "數位行銷": [
+      "數位行銷",
+      "內容行銷",
+      "社群行銷",
+      "SEO",
+      "SEM",
+      "Google Ads",
+      "GA4",
+      "成長行銷"
+    ],
+    "業務開發": [
+      "業務開發",
+      "B2B 業務",
+      "陌生開發",
+      "顧問式銷售",
+      "商務談判",
+      "提案簡報",
+      "Pipeline 管理",
+      "客戶關係管理"
+    ],
+    "財務分析師": [
+      "財務分析",
+      "財務建模",
+      "Excel",
+      "預算管理",
+      "成本分析",
+      "投資研究",
+      "企業評價",
+      "風險分析"
+    ],
+    "人力資源": [
+      "招募",
+      "人才搜尋",
+      "面試設計",
+      "員工關係",
+      "薪酬福利",
+      "績效管理",
+      "組織發展",
+      "勞動法規"
+    ],
+    "營運管理": [
+      "營運管理",
+      "流程改善",
+      "營運分析",
+      "成本控制",
+      "供應鏈管理",
+      "品質管理",
+      "專案管理",
+      "跨部門協作"
+    ]
+  },
+  "skillAliases": {
+    "JavaScript": "JS 前端",
+    "TypeScript": "TS 前端",
+    "Google Cloud": "GCP 雲端",
+    "機器學習": "ML machine learning",
+    "深度學習": "DL deep learning",
+    "生成式 AI": "GenAI generative AI",
+    "使用者研究": "UX research 用戶研究",
+    "專案管理": "PM project management",
+    "產品經理": "PM product management",
+    "資訊安全": "資安 cybersecurity",
+    "人力資源": "HR human resources"
+  },
+  "questions": [
+    {
+      "key": "job_types",
+      "label": "想找哪種工作？",
+      "kind": "multiple",
+      "options": [
+        {
+          "value": "full_time",
+          "label": "正職"
+        },
+        {
+          "value": "internship",
+          "label": "實習"
+        }
+      ]
+    },
+    {
+      "key": "highest_education",
+      "label": "已完成的最高學歷",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "high_school",
+          "label": "高中職以下"
+        },
+        {
+          "value": "associate",
+          "label": "專科"
+        },
+        {
+          "value": "bachelor",
+          "label": "學士"
+        },
+        {
+          "value": "master",
+          "label": "碩士"
+        },
+        {
+          "value": "doctorate",
+          "label": "博士"
+        },
+        {
+          "value": "other",
+          "label": "其他"
+        }
+      ]
+    },
+    {
+      "key": "student_status",
+      "label": "目前是否在學？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "studying",
+          "label": "在學"
+        },
+        {
+          "value": "not_studying",
+          "label": "非在學"
+        }
+      ]
+    },
+    {
+      "key": "studying_degree",
+      "label": "正在攻讀的學位",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "high_school",
+          "label": "高中職以下"
+        },
+        {
+          "value": "associate",
+          "label": "專科"
+        },
+        {
+          "value": "bachelor",
+          "label": "學士"
+        },
+        {
+          "value": "master",
+          "label": "碩士"
+        },
+        {
+          "value": "doctorate",
+          "label": "博士"
+        },
+        {
+          "value": "other",
+          "label": "其他"
+        }
+      ]
+    },
+    {
+      "key": "graduation_month",
+      "label": "預計畢業時間",
+      "kind": "month",
+      "options": []
+    },
+    {
+      "key": "education_fields",
+      "label": "科系／專業領域（最多 3 項）",
+      "kind": "fields",
+      "options": []
+    },
+    {
+      "key": "full_time_start",
+      "label": "正職最早到職時間",
+      "kind": "month",
+      "options": []
+    },
+    {
+      "key": "internship_start",
+      "label": "實習最早開始時間",
+      "kind": "month",
+      "options": []
+    },
+    {
+      "key": "internship_days",
+      "label": "每週可實習幾天？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 天"
+        },
+        {
+          "value": "2",
+          "label": "2 天"
+        },
+        {
+          "value": "3",
+          "label": "3 天"
+        },
+        {
+          "value": "4",
+          "label": "4 天"
+        },
+        {
+          "value": "5",
+          "label": "5 天"
+        }
+      ]
+    },
+    {
+      "key": "internship_months",
+      "label": "可持續實習多久？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 個月"
+        },
+        {
+          "value": "2",
+          "label": "2 個月"
+        },
+        {
+          "value": "3",
+          "label": "3 個月"
+        },
+        {
+          "value": "6",
+          "label": "6 個月"
+        },
+        {
+          "value": "12",
+          "label": "12 個月以上"
+        }
+      ]
+    },
+    {
+      "key": "internship_period",
+      "label": "實習時段",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "summer",
+          "label": "暑期"
+        },
+        {
+          "value": "semester",
+          "label": "學期間"
+        },
+        {
+          "value": "any",
+          "label": "都可以"
+        }
+      ]
+    },
+    {
+      "key": "related_internship",
+      "label": "有相關實習經驗嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "有"
+        },
+        {
+          "value": "no",
+          "label": "沒有"
+        }
+      ]
+    },
+    {
+      "key": "related_projects",
+      "label": "有相關專案或研究經驗嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "有"
+        },
+        {
+          "value": "no",
+          "label": "沒有"
+        }
+      ]
+    },
+    {
+      "key": "career_change",
+      "label": "這次想跨領域轉職嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "想跨領域"
+        },
+        {
+          "value": "no",
+          "label": "延續目前領域"
+        }
+      ]
+    },
+    {
+      "key": "related_experience",
+      "label": "目標領域的正職年資",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "none",
+          "label": "無正職經驗"
+        },
+        {
+          "value": "less_than_one",
+          "label": "未滿 1 年"
+        },
+        {
+          "value": "one_to_two",
+          "label": "1–2 年"
+        },
+        {
+          "value": "three_to_five",
+          "label": "3–5 年"
+        },
+        {
+          "value": "six_to_ten",
+          "label": "6–10 年"
+        },
+        {
+          "value": "more_than_ten",
+          "label": "10 年以上"
+        }
+      ]
+    },
+    {
+      "key": "entry_level",
+      "label": "願意從初階職位開始嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "可以"
+        },
+        {
+          "value": "no",
+          "label": "不接受"
+        }
+      ]
+    },
+    {
+      "key": "english_abilities",
+      "label": "可以用英文完成哪些工作？",
+      "kind": "multiple",
+      "options": [
+        {
+          "value": "reading",
+          "label": "閱讀文件"
+        },
+        {
+          "value": "writing",
+          "label": "書信溝通"
+        },
+        {
+          "value": "meetings",
+          "label": "參與會議"
+        },
+        {
+          "value": "presenting",
+          "label": "簡報協商"
+        },
+        {
+          "value": "none",
+          "label": "目前不使用英文工作"
+        }
+      ]
+    },
+    {
+      "key": "relocation",
+      "label": "願意為工作搬遷嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "可以"
+        },
+        {
+          "value": "no",
+          "label": "不接受"
+        }
+      ]
+    },
+    {
+      "key": "city_requirement",
+      "label": "工作地點的彈性",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "preferred",
+          "label": "偏好城市優先"
+        },
+        {
+          "value": "required",
+          "label": "只接受偏好城市"
+        }
+      ]
+    },
+    {
+      "key": "work_mode_requirement",
+      "label": "工作模式的彈性",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "preferred",
+          "label": "偏好模式優先"
+        },
+        {
+          "value": "required",
+          "label": "只接受偏好模式"
+        }
+      ]
+    },
+    {
+      "key": "shifts",
+      "label": "接受輪班嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "可以"
+        },
+        {
+          "value": "no",
+          "label": "不接受"
+        }
+      ]
+    },
+    {
+      "key": "nights",
+      "label": "接受夜班嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "可以"
+        },
+        {
+          "value": "no",
+          "label": "不接受"
+        }
+      ]
+    },
+    {
+      "key": "travel",
+      "label": "接受出差嗎？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "yes",
+          "label": "可以"
+        },
+        {
+          "value": "no",
+          "label": "不接受"
+        }
+      ]
+    },
+    {
+      "key": "career_track",
+      "label": "希望走哪種職涯方向？",
+      "kind": "choice",
+      "options": [
+        {
+          "value": "specialist",
+          "label": "專業職"
+        },
+        {
+          "value": "management",
+          "label": "管理職"
+        },
+        {
+          "value": "any",
+          "label": "都可以"
+        }
+      ]
+    }
+  ]
+}

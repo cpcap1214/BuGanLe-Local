@@ -1,0 +1,1 @@
+var e=`resume-auth-return`;function t(e){if(!e)return null;try{let t=new URL(e,`https://www.buganle.com`);return t.origin===`https://www.buganle.com`&&t.pathname===`/resume`?t.pathname+t.search:null}catch{return null}}export{t as n,e as t};

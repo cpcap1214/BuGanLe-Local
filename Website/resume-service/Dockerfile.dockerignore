@@ -1,0 +1,10 @@
+**/.env*
+**/.runtime
+**/.venv
+**/__pycache__
+**/node_modules
+**/.git
+**/dist
+**/design-qa
+# Subsetting source only; resume-layout.css references the WOFF2 subsets.
+Website/public/fonts/resume/NotoSansTC.ttf

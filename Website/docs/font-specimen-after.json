@@ -1,0 +1,442 @@
+{
+  "base": "http://127.0.0.1:4174",
+  "userAgent": "Chrome/154.0.8037.57",
+  "conditions": "Cold browser cache; 1365x900 desktop; no throttling; local server; external requests blocked; no scrolling; 1.5s after fonts ready; 3 samples per route",
+  "runs": [
+    {
+      "route": "/",
+      "sample": 1,
+      "lcp": {
+        "ms": 172,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 172
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 172
+        }
+      ],
+      "loadMs": 187.30000000447035,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 27.5
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 16.100000001490116
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 280232,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67649
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/",
+      "sample": 2,
+      "lcp": {
+        "ms": 76,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 76
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 76
+        }
+      ],
+      "loadMs": 76.89999999850988,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 19.700000002980232
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 6.399999998509884
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 280232,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67649
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/",
+      "sample": 3,
+      "lcp": {
+        "ms": 52,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 52
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 52
+        }
+      ],
+      "loadMs": 53,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 11.899999998509884
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 9.399999998509884
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 280232,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67649
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 1,
+      "lcp": {
+        "ms": 56,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 56
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 56
+        }
+      ],
+      "loadMs": 64,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 11.399999998509884
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "initiator": "css",
+          "bytes": 119116,
+          "transferBytes": 119416,
+          "durationMs": 29.700000002980232
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 7.199999995529652
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 4,
+      "fontRequestCount": 2,
+      "fontBytes": 399348,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67659
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 119269
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 2,
+      "lcp": {
+        "ms": 64,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 64
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 64
+        }
+      ],
+      "loadMs": 63.20000000298023,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 25.899999998509884
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "initiator": "css",
+          "bytes": 119116,
+          "transferBytes": 119416,
+          "durationMs": 17.799999997019768
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 5.700000002980232
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 4,
+      "fontRequestCount": 2,
+      "fontBytes": 399348,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67659
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 119269
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 3,
+      "lcp": {
+        "ms": 56,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 56
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 56
+        }
+      ],
+      "loadMs": 54.30000000447035,
+      "resources": [
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "initiator": "css",
+          "bytes": 280232,
+          "transferBytes": 280532,
+          "durationMs": 15.899999998509884
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "initiator": "css",
+          "bytes": 119116,
+          "transferBytes": 119416,
+          "durationMs": 14.600000001490116
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 67464,
+          "transferBytes": 67764,
+          "durationMs": 8.299999997019768
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 4,
+      "fontRequestCount": 2,
+      "fontBytes": 399348,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 67659
+        },
+        {
+          "url": "/fonts/career/extra-4ab7d3c228f7.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 119269
+        },
+        {
+          "url": "/fonts/career/ui-06abd1544367.woff2",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 280385
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 67649
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+.feedback-fab {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-md);
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--blue);
+  box-shadow: var(--shadow);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.feedback-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.feedback-fab:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+@media (max-width: 800px) {
+  .feedback-fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-fab { transition: none; }
+}
+@media print { .feedback-fab { display: none; } }
+/* Batch resume page: stack above its docked submit bar (height set by the page). */
+body:has(.bs-dock) .feedback-fab {
+  bottom: calc(var(--bs-dock-height, 72px) + 28px + env(safe-area-inset-bottom));
+}

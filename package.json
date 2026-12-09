@@ -1,0 +1,12 @@
+{
+  "name": "buganle-local-browser-verification",
+  "private": true,
+  "scripts": {
+    "test:browser": "node tests/full_site_browser.cjs",
+    "test:api": "python3 tests/full_site_api.py",
+    "test:persistence": "python3 tests/full_site_persistence.py"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

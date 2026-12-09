@@ -1,0 +1,4 @@
+.pdf-drop-zone { border: 1px dashed #c7d3ed; border-radius: 16px; padding: 20px; background: #f7f9ff; }
+.pdf-drop-zone.is-dragging { border-color: #2457f5; background: #eaf0ff; box-shadow: inset 0 0 0 1px #2457f5; }
+.pdf-drop-hint { margin: 0 0 12px; color: #405475; font-size: 14px; }
+.pdf-drop-zone.rcv-file { gap: 12px; }

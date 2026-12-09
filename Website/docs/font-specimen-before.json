@@ -1,0 +1,403 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "userAgent": "Chrome/154.0.8037.57",
+  "conditions": "Cold browser cache; 1365x900 desktop; no throttling; local server; external requests blocked; no scrolling; 1.5s after fonts ready; 3 samples per route",
+  "runs": [
+    {
+      "route": "/",
+      "sample": 1,
+      "lcp": {
+        "ms": 236,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 236
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 236
+        }
+      ],
+      "loadMs": 415.8999999985099,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 243.39999999850988
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 24.5
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 604
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/",
+      "sample": 2,
+      "lcp": {
+        "ms": 48,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 48
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 48
+        }
+      ],
+      "loadMs": 121.80000000447035,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 60.5
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 17.69999999552965
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 604
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/",
+      "sample": 3,
+      "lcp": {
+        "ms": 48,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 48
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 48
+        }
+      ],
+      "loadMs": 136.60000000149012,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 80.39999999850988
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 31.5
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 604
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 1,
+      "lcp": {
+        "ms": 52,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 52
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 52
+        }
+      ],
+      "loadMs": 129.5,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 49.399999998509884
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 22.69999999552965
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 614
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 2,
+      "lcp": {
+        "ms": 76,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 76
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 76
+        }
+      ],
+      "loadMs": 144.89999999850988,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 83.5
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 23.19999999552965
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 614
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "route": "/rare",
+      "sample": 3,
+      "lcp": {
+        "ms": 52,
+        "tag": "H1",
+        "id": "",
+        "url": ""
+      },
+      "paints": [
+        {
+          "name": "first-paint",
+          "ms": 52
+        },
+        {
+          "name": "first-contentful-paint",
+          "ms": 52
+        }
+      ],
+      "loadMs": 127,
+      "resources": [
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "initiator": "css",
+          "bytes": 11941968,
+          "transferBytes": 11942268,
+          "durationMs": 62.5
+        },
+        {
+          "url": "/favicon.ico",
+          "initiator": "other",
+          "bytes": 421,
+          "transferBytes": 721,
+          "durationMs": 13
+        }
+      ],
+      "fontFamily": "\"Career Sans\", sans-serif",
+      "heading": "別再一間一間找工作了。",
+      "requestCount": 3,
+      "fontRequestCount": 1,
+      "fontBytes": 11941968,
+      "jsRequestCount": 0,
+      "jsBytes": 0,
+      "requests": [
+        {
+          "url": "/rare",
+          "type": "Document",
+          "status": 200,
+          "wireBytes": 614
+        },
+        {
+          "url": "/fonts/resume/NotoSansTC.ttf",
+          "type": "Font",
+          "status": 200,
+          "wireBytes": 11942121
+        },
+        {
+          "url": "/favicon.ico",
+          "type": "Other",
+          "status": 200,
+          "wireBytes": 604
+        }
+      ],
+      "blocked": [],
+      "errors": []
+    }
+  ]
+}

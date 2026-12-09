@@ -1,0 +1,18 @@
+# Copy server-only values into .env.local for local preview, or into the hosting service.
+RESUME_MODE=local
+RESUME_OPENAI_API_KEY=
+RESUME_AI_MODEL=gpt-6-luna
+# Cloud preview: put cloud values in .env.cloud.local; run npm run dev:resume:cloud.
+# Production: dedicated resume_backend PostgreSQL login, using verified TLS.
+# RESUME_DATABASE_URL=postgresql://resume_backend.PROJECT:...@POOLER:5432/postgres?sslmode=verify-full&sslrootcert=/path/to/prod-ca-2021.crt
+# RESUME_ALLOWED_ORIGINS=https://www.buganle.com,https://buganle.com
+# SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+# SUPABASE_PUBLISHABLE_KEY=...
+RESUME_RUN_WORKER=1
+# Allows PDF import plus a full 20-job batch; subscription credits still apply.
+RESUME_AI_DAILY_LIMIT=40
+RESUME_PDF_DAILY_LIMIT=100
+RESUME_DOCUMENT_LIMIT=50
+# Website build variables, separate from the server:
+# RESUME_ENABLED=1
+# RESUME_API_URL=https://YOUR_RESUME_SERVICE

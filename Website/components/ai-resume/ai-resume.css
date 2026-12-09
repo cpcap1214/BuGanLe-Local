@@ -1,0 +1,25 @@
+/* AI 履歷 landing page. Everything else comes from app/_home/home-page.css. */
+
+/* The batch dialog stands alone in the hero instead of inside a card. */
+.st .ai-resume-hero-visual .st-batch {
+  width: min(520px, 100%);
+  margin-inline: auto;
+  border-radius: 16px;
+  box-shadow: 0 30px 60px -24px rgb(4 22 60 / 55%);
+}
+
+/* The steps card is followed by the dark band here, so it needs its own bottom space. */
+.st.ai-resume .pl-agent {
+  padding-bottom: 140px;
+}
+/* Match the homepage's 96px top padding on phones. */
+@media (max-width: 640px) {
+  .st.ai-resume .pl-agent {
+    padding-bottom: 96px;
+  }
+}
+
+/* Keep each phrase of a heading on one line. */
+.st.ai-resume .pl-phrase {
+  display: inline-block;
+}

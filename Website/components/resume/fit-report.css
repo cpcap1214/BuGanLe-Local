@@ -1,0 +1,63 @@
+/* Adapts to its container: a wide dialog and the narrow editor inspector share it. */
+.rf-report {
+  --rf-accent: var(--blue, #4547ed);
+  --rf-ink: var(--ink, #14213d);
+  --rf-muted: var(--ink-muted, #64748b);
+  --rf-line: var(--line, #e3e7f0);
+  container-type: inline-size;
+  color: var(--rf-ink);
+}
+:where(.rf-report) :where(p, ul, dl, dd) { margin: 0; padding: 0; }
+:where(.rf-report) ul { list-style: none; }
+.rf-layout { display: grid; gap: 28px; }
+.rf-overview { display: grid; gap: 16px; align-content: start; }
+.rf-report .rf-overview h2 { margin: 0; color: var(--rf-muted); font-size: 13px; font-weight: 600; }
+.rf-score { display: flex; align-items: baseline; gap: 6px; margin-top: -10px; }
+.rf-score strong { color: var(--rf-accent); font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1.05; }
+.rf-score span { color: var(--rf-muted); font-size: 15px; }
+.rf-bar { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 99px; }
+.rf-bar span { min-width: 6px; flex-basis: 0; }
+.rf-legend { display: grid; gap: 7px; font-size: 13px; }
+.rf-legend li { display: flex; align-items: center; gap: 8px; }
+.rf-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.rf-legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rf-bar .rf-matched, .rf-legend .rf-matched { background: #2c9a6a; }
+.rf-bar .rf-partial, .rf-legend .rf-partial { background: #e2a72e; }
+.rf-bar .rf-not_shown, .rf-legend .rf-not_shown { background: #cfd4e1; }
+.rf-meta { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rf-line); font-size: 13px; line-height: 1.55; }
+.rf-meta dt { color: var(--rf-muted); font-size: 12px; }
+.rf-meta dd { overflow-wrap: anywhere; }
+.rf-actions { display: grid; gap: 8px; }
+.rf-report .rf-note { color: var(--rf-muted); font-size: 12px; line-height: 1.7; }
+
+.rf-findings { display: grid; gap: 32px; min-width: 0; align-content: start; }
+.rf-report .rf-summary { color: var(--rf-ink); font-size: 18px; font-weight: 600; line-height: 1.65; text-wrap: pretty; }
+.rf-report .rf-findings h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.rf-findings h3 span { color: var(--rf-muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.rf-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rf-line); }
+.rf-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.rf-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.rf-mark.rf-matched { background: #e5f5ed; color: #176343; }
+.rf-mark.rf-partial { background: #fff3d8; color: #895e0f; }
+.rf-mark.rf-not_shown { background: #eef0f6; color: #5d6578; }
+.rf-item-body { display: grid; gap: 7px; min-width: 0; }
+.rf-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 26px; }
+.rf-report .rf-item h4 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.rf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rf-tag { padding: 2px 7px; border-radius: 5px; background: #f0f1f6; color: #5d6578; font-size: 12px; line-height: 1.5; }
+.rf-tag.rf-matched { background: #e5f5ed; color: #176343; }
+.rf-tag.rf-partial { background: #fff3d8; color: #895e0f; }
+.rf-report .rf-reason { color: #3c4a63; font-size: 14px; line-height: 1.7; }
+.rf-report .rf-advice { display: flex; color: var(--rf-ink); gap: 7px; font-size: 14px; font-weight: 550; line-height: 1.7; }
+.rf-advice svg { flex: none; margin-top: 4px; color: var(--rf-accent); }
+.rf-source summary { width: fit-content; color: var(--rf-muted); font-size: 13px; cursor: pointer; }
+.rf-source summary:hover { color: var(--rf-ink); }
+.rf-source dl { display: grid; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: #f6f7fb; font-size: 13px; line-height: 1.7; }
+.rf-source dt { color: var(--rf-muted); font-size: 12px; }
+.rf-source dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@container (min-width: 760px) {
+  .rf-layout { grid-template-columns: 264px minmax(0, 1fr); gap: 48px; }
+  .rf-overview { position: sticky; top: 0; align-self: start; }
+  .rf-source dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}

@@ -1,0 +1,458 @@
+/* 方案與升級 (/app#view=upgrade): three plan cards, how to subscribe, an optional full comparison. */
+.career-upgrade {
+  display: grid;
+  gap: 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 36px);
+}
+
+/* Heading and billing period */
+.career-upgrade .up-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+}
+.career-app .career-upgrade .up-head h1 {
+  font-size: clamp(26px, 2.4vw, 32px);
+  line-height: 1.25;
+}
+.career-upgrade .up-billing {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mist);
+}
+.career-app .career-upgrade .up-billing button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.career-app .career-upgrade .up-billing button[aria-pressed='true'] {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.career-upgrade .up-billing span {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 12px;
+}
+
+/* Plan cards */
+.career-upgrade .up-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.career-upgrade .up-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 26px 24px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.career-upgrade .up-plan[data-plan='ultra'] {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: none;
+}
+.career-upgrade .up-plan[data-current] {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.career-upgrade .up-plan[data-plan='ultra'][data-current] {
+  box-shadow: 0 0 0 3px var(--sky);
+}
+.career-upgrade .up-flag {
+  position: absolute;
+  top: -12px;
+  left: 24px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+.career-app .career-upgrade .up-plan h2 {
+  font-size: 20px;
+}
+.career-upgrade .up-fit {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.career-upgrade .up-plan[data-plan='ultra'] .up-fit,
+.career-upgrade .up-plan[data-plan='ultra'] .up-price small,
+.career-upgrade .up-plan[data-plan='ultra'] .up-price em {
+  color: rgb(255 255 255 / 70%);
+}
+.career-upgrade .up-price {
+  margin: 18px 0 20px;
+}
+.career-upgrade .up-price p {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+.career-upgrade .up-price p span {
+  font-size: 15px;
+  font-weight: 700;
+}
+.career-upgrade .up-price strong {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.career-upgrade .up-price em {
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-style: normal;
+}
+.career-upgrade .up-price small {
+  display: block;
+  min-height: 20px;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.career-upgrade .up-plan ul {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  box-shadow: 0 -1px 0 var(--line);
+  list-style: none;
+  font-size: 14px;
+}
+.career-upgrade .up-plan[data-plan='ultra'] ul {
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 16%);
+}
+.career-upgrade .up-plan li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  line-height: 1.45;
+}
+.career-upgrade .up-plan li svg {
+  margin-top: 2px;
+  color: var(--blue);
+}
+.career-upgrade .up-plan[data-plan='ultra'] li svg {
+  color: var(--sky);
+}
+
+/* Buttons and states */
+.career-app .career-upgrade .up-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink);
+  font-weight: 700;
+  transition:
+    background-color 160ms,
+    transform 160ms;
+}
+.career-app .career-upgrade .up-button:hover:not(:disabled) {
+  background: var(--mist);
+}
+.career-app .career-upgrade .up-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.career-app .career-upgrade .up-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.career-app .career-upgrade .up-button-strong {
+  background: var(--blue);
+  box-shadow: none;
+  color: var(--white);
+}
+.career-app .career-upgrade .up-button-strong:hover:not(:disabled) {
+  background: var(--blue-deep);
+}
+.career-upgrade .up-plan .up-button {
+  width: 100%;
+}
+.career-upgrade .up-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--blue-deep);
+  font-weight: 700;
+}
+.career-upgrade .up-included {
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.career-upgrade .up-plan[data-plan='ultra'] .up-current {
+  background: rgb(255 255 255 / 12%);
+  color: var(--white);
+}
+
+/* How to subscribe */
+.career-upgrade .up-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 32px;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--career-bg, var(--ground));
+  scroll-margin-top: calc(var(--career-header-height) + 16px);
+}
+.career-app .career-upgrade .up-how h2 {
+  font-size: 19px;
+}
+.career-upgrade .up-how ol {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.career-upgrade .up-how li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 2px 12px;
+  counter-increment: step;
+}
+.career-upgrade .up-how li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 800;
+}
+.career-upgrade .up-how li strong {
+  font-size: 15px;
+}
+.career-upgrade .up-how li span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.career-upgrade .up-login {
+  margin-top: 18px;
+}
+.career-upgrade .up-qr {
+  display: grid;
+  grid-template-columns: repeat(2, 148px);
+  gap: 12px;
+  align-content: start;
+}
+.career-upgrade .up-qr a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: center;
+  transition: box-shadow 160ms;
+}
+.career-upgrade .up-qr a:hover {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.career-upgrade .up-qr strong {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.career-upgrade .up-qr span {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+}
+.career-upgrade .up-confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  box-shadow: 0 -1px 0 var(--line);
+}
+.career-upgrade .up-confirm p {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.career-upgrade .up-confirm .up-button {
+  flex: none;
+}
+
+/* Full comparison, collapsed by default */
+.career-upgrade .up-compare {
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.career-upgrade .up-compare summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 0 24px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.career-upgrade .up-compare summary::-webkit-details-marker {
+  display: none;
+}
+.career-upgrade .up-compare summary svg {
+  color: var(--ink-muted);
+  transition: transform 200ms;
+}
+.career-upgrade .up-compare[open] summary svg {
+  transform: rotate(180deg);
+}
+.career-upgrade .up-compare table {
+  width: calc(100% - 48px);
+  margin: 0 24px 20px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+.career-upgrade .up-compare th,
+.career-upgrade .up-compare td {
+  padding: 11px 12px;
+  text-align: left;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.career-upgrade .up-compare thead th {
+  font-size: 15px;
+  font-weight: 800;
+}
+.career-upgrade .up-compare tbody th {
+  width: 34%;
+  padding-left: 0;
+}
+.career-upgrade .up-compare thead td {
+  width: 34%;
+}
+.career-upgrade .up-compare tbody tr:not(.up-group) > * {
+  box-shadow: 0 -1px 0 var(--line);
+}
+.career-upgrade .up-compare tbody th small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.career-upgrade .up-group th {
+  padding: 18px 0 6px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.career-upgrade .up-compare td svg {
+  color: var(--blue);
+}
+.career-upgrade .up-compare .up-none {
+  color: var(--ink-muted);
+  opacity: 0.6;
+}
+
+@media (max-width: 960px) {
+  .career-upgrade .up-plans {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .career-upgrade .up-plan[data-plan='ultra'] {
+    order: -1;
+    margin-top: 12px;
+  }
+  .career-upgrade .up-how {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .career-upgrade {
+    gap: 22px;
+    padding: 18px;
+  }
+  .career-upgrade .up-billing {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  .career-app .career-upgrade .up-billing button {
+    justify-content: center;
+    gap: 4px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .career-upgrade .up-billing span {
+    padding: 1px 5px;
+    font-size: 11px;
+  }
+  .career-upgrade .up-plan {
+    padding: 24px 20px 20px;
+  }
+  .career-upgrade .up-how {
+    padding: 22px 18px;
+  }
+  .career-upgrade .up-qr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .career-upgrade .up-confirm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .career-upgrade .up-compare summary {
+    padding: 0 18px;
+  }
+  .career-upgrade .up-compare table {
+    width: calc(100% - 24px);
+    margin: 0 12px 16px;
+    font-size: 13px;
+  }
+  .career-upgrade .up-compare th,
+  .career-upgrade .up-compare td {
+    padding: 9px 6px;
+  }
+  .career-upgrade .up-compare tbody th,
+  .career-upgrade .up-compare thead td {
+    width: 31%;
+  }
+}

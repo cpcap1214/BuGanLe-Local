@@ -1,0 +1,95 @@
+/* Single-line rewrite card (homepage and /ai-resume/); built on the batch panel's card styles. */
+.st .ai-resume-edit {
+  display: grid;
+  justify-items: center;
+}
+.st .ai-rewrite {
+  width: min(480px, 100%);
+  border-radius: 16px;
+}
+/* The dark band styles its own paragraphs; keep the card's text at card scale. */
+.st .pl-band .ai-rewrite p {
+  margin: 0;
+  max-width: none;
+  font-size: 14px;
+  opacity: 1;
+}
+.st .pl-band .ai-rewrite .ai-rewrite-note {
+  margin-top: 10px;
+  color: #8a8a85;
+  font-size: 12px;
+}
+.st .ai-rewrite .st-batch-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.st .ai-rewrite-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.st .ai-rewrite-modes span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f1f1ee;
+  color: #6b6b66;
+  font-size: 12px;
+  font-weight: 600;
+}
+.st .ai-rewrite-modes span[data-on] {
+  background: #1c1c1a;
+  color: #fff;
+}
+.st .ai-rewrite-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f4f4f2;
+  line-height: 1.5;
+}
+.st .ai-rewrite-box small {
+  display: block;
+  margin-bottom: 4px;
+  color: #8a8a85;
+  font-size: 12px;
+  font-weight: 600;
+}
+.st .ai-rewrite-box p {
+  color: #8a8a85;
+}
+.st .ai-rewrite-new {
+  background: #e4f2e9;
+  box-shadow: inset 0 0 0 1px #bfe0cb;
+}
+.st .ai-rewrite-new small {
+  color: #24774a;
+}
+.st .ai-rewrite-new p {
+  color: #1c1c1a;
+}
+.st .ai-rewrite-note {
+  margin-top: 10px;
+  color: #8a8a85;
+  font-size: 12px;
+}
+.st .ai-rewrite-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.st .ai-rewrite-keep {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #dcdcd6;
+  color: #1c1c1a;
+  font-weight: 600;
+}
+/* Card-scale text wherever the card is placed. */
+.st .ai-rewrite .ai-rewrite-box p {
+  font-size: 14px;
+}
