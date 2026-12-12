@@ -1112,12 +1112,24 @@
     0 0 0 6px rgb(255 255 255 / 70%),
     0 30px 60px -20px rgb(0 40 120 / 40%);
 }
+/* The tall card spans two rows. Its height comes from those rows alone
+   (contain: size), so the phone can never stretch them. The frame keeps the
+   recording's 720:1566 shape at any width, sits on the card's bottom edge like
+   the other phones, and when the card is shorter it loses its bottom, never
+   its sides. */
+.st .pl-feature-tall {
+  contain: size;
+}
+.st .pl-feature-tall .pl-feature-copy {
+  padding-bottom: 36px;
+}
 .st .pl-feature-tall .pl-feature-phone {
-  flex: 1;
+  flex: 0 1 auto;
+  width: 80%;
   height: auto;
-  min-height: 520px;
-  width: 70%;
-  margin-top: 36px;
+  min-height: 0;
+  aspect-ratio: 720 / 1566;
+  margin: auto auto 0;
 }
 .st .pl-feature-tall video {
   height: 100%;
@@ -1483,8 +1495,13 @@
     width: 62%;
     margin: 0 auto;
   }
+  .st .pl-feature-tall {
+    contain: none;
+  }
   .st .pl-feature-tall .pl-feature-phone {
-    min-height: 420px;
+    width: 70%;
+    height: 420px;
+    aspect-ratio: auto;
   }
   .st .pl-download-inner {
     flex-direction: column;
