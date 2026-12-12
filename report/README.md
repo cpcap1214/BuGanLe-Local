@@ -32,7 +32,7 @@ brew install tectonic
 
 產生的檔案是 `report/BuGanLe_final_report.pdf`。第一次編譯需要網路下載 TeX 套件，無須啟動網站或資料庫。安裝完整 TeX Live／MiKTeX 的電腦，也可以在 `report/` 執行兩次 `xelatex -interaction=nonstopmode main.tex`。
 
-正式 PDF 使用新細明體。編譯時會優先使用電腦上的新細明體、PMingLiU 或 Mac 的 Word 字型，沒有時改用儲存庫內附有授權說明的 Noto Sans TC。不同字型可能改變換行與頁數，要維持相同版面請安裝新細明體。此處不附 Microsoft 字型檔。
+正式 PDF 的中文使用思源宋體（Source Han Serif TC，免費、開放授權）。編譯時會優先使用電腦上的思源宋體；沒有時依序改用新細明體、PMingLiU 或 Mac 的 Word 字型，最後是儲存庫內附有授權說明的 Noto Sans TC。不同字型可能改變換行與頁數，要維持相同版面請先安裝思源宋體繁中版。此處不附字型檔。
 
 ## 重跑分析與效能比較
 
