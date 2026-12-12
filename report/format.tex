@@ -21,8 +21,11 @@
 % for Chinese
 \usepackage{fontspec} % 加這個就可以設定字體
 \usepackage[BoldFont, SlantFont]{xeCJK}
-% 與老師範本一致：新細明體（PMingLiU），英文維持 TeX 預設。
-\IfFontExistsTF{新細明體}{
+% 中文優先用思源宋體（Source Han Serif TC，粗體用其 Bold 字重）；沒有時退回新細明體，英文維持 TeX 預設。
+\IfFontExistsTF{Source Han Serif TC}{
+  \setCJKmainfont{Source Han Serif TC}[BoldFont={Source Han Serif TC Bold}]
+  \setCJKmonofont{Source Han Serif TC}
+}{\IfFontExistsTF{新細明體}{
   \setCJKmainfont{新細明體}
   \setCJKmonofont{新細明體}
 }{
@@ -38,7 +41,7 @@
       \setCJKmonofont{NotoSansTC.ttf}[Path={../Website/public/fonts/resume/}]
     }
   }
-}
+}}
 \renewcommand{\baselinestretch}{1.15}
 
 \parskip=5pt
