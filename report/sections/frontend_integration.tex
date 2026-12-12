@@ -1,0 +1,73 @@
+\subsection{前端設計}
+前端是 React 與 TypeScript 寫成的網站，已建置成靜態檔，由同一個後端提供。登入後的主要畫面有四個：職缺頁（\texttt{/app/}）上方分頁對應「全部職缺、推薦、收藏、隱藏、追蹤」，左側是關鍵字、公司、類型、工作模式與城市篩選，點選職缺會開啟詳細資訊，可以在這裡收藏、選擇原因隱藏、追蹤公司或開啟官方應徵網址；求職偏好頁包含首次登入的三題設定與完整表單；履歷編輯器（\texttt{/resume/}）提供經歷編輯、模板切換、PDF 匯出與 AI 適配度分析；營運管理頁（\texttt{/course-admin}）只有 Admin 能使用，包含職缺維護、統計與索引實驗。
+
+User 典型的操作順序是：完成三題設定 $\rightarrow$ 在「推薦」分頁瀏覽 $\rightarrow$ 收藏或隱藏 $\rightarrow$ 在「收藏」分頁整理 $\rightarrow$ 把職缺帶進履歷編輯器做適配度檢查。Admin 則是在營運管理頁搜尋職缺、修改或下架，再查看統計。操作失敗時（例如版本衝突、權限不足、輸入不合法），畫面會顯示後端回傳的中文錯誤訊息。後端在每個 Admin 專用的 API 中都會再檢查一次身分，所以就算有人自行修改前端，也無法使用 Admin 的功能。
+
+\subsection{前後端整合}\label{sec:integration}
+系統的架構如圖~\ref{fig:architecture} 所示，遵循 client-server 架構：
+\begin{itemize}
+\item \textbf{使用者端}：瀏覽器只執行已建置的 HTML、JavaScript 與 CSS。所有資料都透過 \texttt{fetch()} 呼叫後端的 REST API 取得，前端不會直接連線資料庫。
+\item \textbf{伺服器端}：FastAPI 後端、PostgreSQL 18、MongoDB 7，以及履歷服務使用的 SQLite，以 Docker Compose 一起啟動。只有網站的 \texttt{127.0.0.1:4319} 對外，資料庫不開放主機連線。後端使用 psycopg 連線池（2 到 8 條連線），每個請求借用自己的連線與交易，所以多個前端可以同時連到同一個後端。
+\item \textbf{資料交換}：前端以 HTTP 傳送 JSON，後端執行參數化 SQL 後回傳 JSON。例如收藏職缺是 \texttt{POST /api/preference/\{job\_id\}}，送出 \texttt{\{"action":"saved"\}}，成功時回傳目前狀態；職涯資料的版本過舊時回傳 HTTP 409 與「這份資料已在另一個畫面更新」。
+\item \textbf{登入狀態}：登入成功後，後端產生隨機 token，資料庫只保存它的 SHA-256 雜湊與到期時間（一天），token 以 HttpOnly cookie 交給瀏覽器。cookie 依瀏覽器保存，因此展示時用兩個瀏覽器（或一般與無痕視窗）分別登入不同帳號，就能同時操作。
+\end{itemize}
+\begin{figure}[tbp]\centering
+\resizebox{0.9\textwidth}{!}{\begin{tikzpicture}[font=\sffamily\fontsize{9}{11}\selectfont,
+box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt},
+arr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},line width=.5pt}]
+\node[box,fill=blue!8,minimum width=3.2cm] (a) at (0,1.1) {瀏覽器 A\\（User 登入）};
+\node[box,fill=blue!8,minimum width=3.2cm] (b) at (0,-1.1) {瀏覽器 B\\（Admin 登入）};
+\node[align=left,font=\sffamily\fontsize{7.5}{9}\selectfont,text=black!60] at (0,-2.35) {React 靜態檔、HttpOnly cookie};
+\node[box,fill=black!4,minimum width=4.6cm,minimum height=3.6cm] (api) at (5.6,0) {};
+\node[font=\sffamily\bfseries\fontsize{9}{11}\selectfont] at (5.6,1.45) {FastAPI 後端};
+\node[box,fill=white,minimum width=4cm] at (5.6,.6) {main.py：API、session、權限};
+\node[box,fill=white,minimum width=4cm] at (5.6,-.3) {參數化 SQL、交易與鎖};
+\node[box,fill=white,minimum width=4cm] at (5.6,-1.2) {outbox worker（每秒）};
+\node[box,fill=green!10,minimum width=3.4cm] (pg) at (11,1.3) {PostgreSQL\\15 張核心表、交易資料};
+\node[box,fill=orange!12,minimum width=3.4cm] (mg) at (11,-.1) {MongoDB\\events 行為紀錄};
+\node[box,fill=yellow!12,minimum width=3.4cm] (sq) at (11,-1.4) {SQLite\\履歷文件與版本};
+\draw[arr] (a.east) -- node[above,font=\sffamily\fontsize{7.5}{9}\selectfont]{HTTP / JSON} (api.west|-a.east);
+\draw[arr] (b.east) -- node[below,font=\sffamily\fontsize{7.5}{9}\selectfont]{HTTP / JSON} (api.west|-b.east);
+\draw[arr] (api.east|-pg.west) -- node[above,font=\sffamily\fontsize{7.5}{9}\selectfont]{psycopg} (pg.west);
+\draw[-{Stealth[length=2mm]},line width=.5pt] (api.east|-mg.west) -- node[above,font=\sffamily\fontsize{7.5}{9}\selectfont]{pymongo} (mg.west);
+\draw[arr] (api.east|-sq.west) -- (sq.west);
+\draw[dashed,black!40] (2.3,2.2) -- (2.3,-2.6);
+\node[font=\sffamily\fontsize{7.5}{9}\selectfont,text=black!55,anchor=east] at (2.2,2.2) {使用者端};
+\node[font=\sffamily\fontsize{7.5}{9}\selectfont,text=black!55,anchor=west] at (2.4,2.2) {伺服器端（Docker Compose）};
+\end{tikzpicture}}
+\caption{BuGanLe 的系統架構}\label{fig:architecture}
+\end{figure}
+主要的 API 列於表~\ref{tab:api}，完整文件可在 \texttt{/api/docs} 查看。
+\begin{table}[tbp]\centering\fontsize{9}{11}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabularx}{\textwidth}{@{}l>{\ttfamily\raggedright\arraybackslash}p{6.6cm}X@{}}\toprule
+方法 & \textrm{路徑} & 說明\\\midrule
+POST & /api/register、/api/login、/api/logout & 註冊、登入、登出\\
+GET & /api/bootstrap & 公司、技能、職務與城市清單\\
+GET & /api/jobs?q=\&company=\&city=\&view=\&page= & 搜尋，以及推薦、收藏、隱藏、追蹤列表\\
+GET & /api/job/\{job\_id\} & 職缺詳細資訊\\
+POST & /api/preference/\{job\_id\} & 收藏、隱藏及取消\\
+POST & /api/source/\{job\_id\} & 取得官方應徵網址並記錄點擊\\
+GET、PUT & /api/profile & 讀取、更新職涯資料\\
+GET、POST & /api/follows、/api/follow/\{company\_id\} & 追蹤清單、追蹤或取消\\
+POST、PUT、DELETE & /api/admin/jobs、/api/admin/job/\{job\_id\} & Admin：新增、修改或下架、刪除手動職缺\\
+GET、POST & /api/admin/analytics、/api/admin/benchmark & Admin：營運統計、索引實驗\\
+\bottomrule\end{tabularx}\caption{主要的 API}\label{tab:api}
+\end{table}
+
+\subsection{NoSQL 資料庫}\label{sec:nosql}
+我們把使用者的行為紀錄存在 MongoDB 的 \texttt{events} collection。這類資料適合 NoSQL 資料庫的原因如下：
+\begin{itemize}
+\item 數量遠多於交易資料（目前約 74 萬筆，收藏與隱藏約 15 萬筆），而且只會新增、不會修改，不需要和收藏、職涯資料一起做交易管理。
+\item 不同行為需要記錄的欄位不同：搜尋要記關鍵字與結果數，查看職缺要記職缺與公司，隱藏要記原因，登入則不需要職缺欄位。若存在關聯式資料庫中，要嘛每種行為開一張表，要嘛一張表有許多空值欄位；MongoDB 的文件可以各自只存需要的欄位，新增行為也不必修改 schema。
+\item 主要用途是依時間、事件種類與關鍵字彙總分析（第~\ref{sec:analysis} 節的 A4、A5），不會被使用者的功能即時查詢。
+\end{itemize}
+每一筆行為是一份文件，共同欄位是 event\_id、event、timestamp、person\_id（訪客為 null）與 properties。以下是一筆搜尋與一筆隱藏的例子：
+\begin{lstlisting}[language={}]
+{ "event_id": "3f1c...", "event": "job_search", "person_id": "9b2e...",
+  "timestamp": ISODate("2026-11-30T13:05:12Z"),
+  "properties": { "keyword": "Frontend", "results": 2, "app": "buganle_local" } }
+{ "event_id": "a07d...", "event": "job_hidden", "person_id": "9b2e...",
+  "timestamp": ISODate("2026-11-30T13:07:40Z"),
+  "properties": { "job_id": "micron:JR123", "reason_code": "wrong_location" } }
+\end{lstlisting}
+我們在 event\_id 上建立 unique index（重送時只會保存同一筆），並在 \{event, timestamp\} 與 \{person\_id, timestamp\} 上建立索引，加速依事件種類、時間範圍與使用者篩選的分析。寫入 MongoDB 失敗不會讓使用者的操作失敗，事件會留在 \rel{event\_outbox} 等待重送（見第~\ref{sec:transaction} 節）。

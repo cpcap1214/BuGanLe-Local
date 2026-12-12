@@ -1,0 +1,548 @@
+{
+  "A1 各目標職務最欠缺的技能": [
+    {
+      "occupation_name": "資料分析師",
+      "skill_name": "資料分析",
+      "demand_pct": "77.5",
+      "supply_pct": "29.5"
+    },
+    {
+      "occupation_name": "機器學習工程師",
+      "skill_name": "機器學習",
+      "demand_pct": "73.1",
+      "supply_pct": "27.9"
+    },
+    {
+      "occupation_name": "財務分析師",
+      "skill_name": "財務分析",
+      "demand_pct": "66.7",
+      "supply_pct": "22.4"
+    },
+    {
+      "occupation_name": "專案經理",
+      "skill_name": "專案管理",
+      "demand_pct": "88.1",
+      "supply_pct": "45.1"
+    },
+    {
+      "occupation_name": "產品經理",
+      "skill_name": "專案管理",
+      "demand_pct": "69.8",
+      "supply_pct": "30.4"
+    },
+    {
+      "occupation_name": "業務開發",
+      "skill_name": "溝通表達",
+      "demand_pct": "66.9",
+      "supply_pct": "33.8"
+    },
+    {
+      "occupation_name": "營運管理",
+      "skill_name": "跨部門協作",
+      "demand_pct": "63.6",
+      "supply_pct": "35.9"
+    },
+    {
+      "occupation_name": "軟體工程師",
+      "skill_name": "問題解決",
+      "demand_pct": "34.5",
+      "supply_pct": "35.7"
+    }
+  ],
+  "A2 各目標職務特別突出的隱藏原因": [
+    {
+      "occupation_name": "UI/UX 設計師",
+      "reason_code": "wrong_role",
+      "n": 2414,
+      "role_pct": "26.3",
+      "overall_pct": "17.8",
+      "lift": "1.48"
+    },
+    {
+      "occupation_name": "數位行銷",
+      "reason_code": "wrong_role",
+      "n": 1711,
+      "role_pct": "25.3",
+      "overall_pct": "17.8",
+      "lift": "1.42"
+    },
+    {
+      "occupation_name": "人力資源",
+      "reason_code": "wrong_role",
+      "n": 627,
+      "role_pct": "23.3",
+      "overall_pct": "17.8",
+      "lift": "1.31"
+    },
+    {
+      "occupation_name": "資料科學家",
+      "reason_code": "wrong_role",
+      "n": 1965,
+      "role_pct": "22.2",
+      "overall_pct": "17.8",
+      "lift": "1.25"
+    },
+    {
+      "occupation_name": "軟體工程師",
+      "reason_code": "wrong_seniority",
+      "n": 1626,
+      "role_pct": "6.2",
+      "overall_pct": "5.2",
+      "lift": "1.20"
+    },
+    {
+      "occupation_name": "營運管理",
+      "reason_code": "wrong_skills",
+      "n": 737,
+      "role_pct": "40.7",
+      "overall_pct": "34.3",
+      "lift": "1.19"
+    },
+    {
+      "occupation_name": "專案經理",
+      "reason_code": "wrong_location",
+      "n": 1889,
+      "role_pct": "33.5",
+      "overall_pct": "28.3",
+      "lift": "1.19"
+    },
+    {
+      "occupation_name": "資料分析師",
+      "reason_code": "wrong_role",
+      "n": 3363,
+      "role_pct": "20.5",
+      "overall_pct": "17.8",
+      "lift": "1.15"
+    },
+    {
+      "occupation_name": "業務開發",
+      "reason_code": "other",
+      "n": 287,
+      "role_pct": "6.3",
+      "overall_pct": "5.5",
+      "lift": "1.14"
+    },
+    {
+      "occupation_name": "產品經理",
+      "reason_code": "wrong_role",
+      "n": 2549,
+      "role_pct": "20.4",
+      "overall_pct": "17.8",
+      "lift": "1.14"
+    },
+    {
+      "occupation_name": "財務分析師",
+      "reason_code": "wrong_role",
+      "n": 1022,
+      "role_pct": "20.1",
+      "overall_pct": "17.8",
+      "lift": "1.13"
+    },
+    {
+      "occupation_name": "機器學習工程師",
+      "reason_code": "wrong_role",
+      "n": 2085,
+      "role_pct": "19.1",
+      "overall_pct": "17.8",
+      "lift": "1.08"
+    }
+  ],
+  "A3 推薦公式驗證（先彙總再 JOIN）": [
+    {
+      "role_match": false,
+      "overlap_bucket": 1,
+      "n": 36978,
+      "save_rate": "28.1"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 2,
+      "n": 2943,
+      "save_rate": "37.9"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 3,
+      "n": 131,
+      "save_rate": "48.1"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 4,
+      "n": 77,
+      "save_rate": "66.2"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 1,
+      "n": 89273,
+      "save_rate": "61.7"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 2,
+      "n": 21157,
+      "save_rate": "71.6"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 3,
+      "n": 2018,
+      "save_rate": "83.3"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 4,
+      "n": 1113,
+      "save_rate": "89.6"
+    }
+  ],
+  "A3 推薦公式驗證（相關子查詢，效能比較用）": [
+    {
+      "role_match": false,
+      "overlap_bucket": 1,
+      "n": 36978,
+      "save_rate": "28.1"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 2,
+      "n": 2943,
+      "save_rate": "37.9"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 3,
+      "n": 131,
+      "save_rate": "48.1"
+    },
+    {
+      "role_match": false,
+      "overlap_bucket": 4,
+      "n": 77,
+      "save_rate": "66.2"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 1,
+      "n": 89273,
+      "save_rate": "61.7"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 2,
+      "n": 21157,
+      "save_rate": "71.6"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 3,
+      "n": 2018,
+      "save_rate": "83.3"
+    },
+    {
+      "role_match": true,
+      "overlap_bucket": 4,
+      "n": 1113,
+      "save_rate": "89.6"
+    }
+  ],
+  "A3 timing": {
+    "rewritten": {
+      "runs_ms": [
+        259.084,
+        253.217,
+        278.719,
+        258.098,
+        261.109
+      ],
+      "median_ms": 259.084
+    },
+    "correlated": {
+      "runs_ms": [
+        1157.166,
+        1240.837,
+        1335.27,
+        1141.841,
+        1155.138
+      ],
+      "median_ms": 1157.166
+    },
+    "same_results": true,
+    "job_preference_rows": 153690
+  },
+  "A4 每週活躍人數與轉換": [
+    {
+      "_id": 36,
+      "start": "2026-08-31 16:02:26",
+      "views": 3473,
+      "saves": 472,
+      "opens": 258,
+      "active_users": 150,
+      "saves_per_100_views": 13.6,
+      "opens_per_100_views": 7.4
+    },
+    {
+      "_id": 37,
+      "start": "2026-09-06 16:00:01",
+      "views": 6634,
+      "saves": 1283,
+      "opens": 751,
+      "active_users": 324,
+      "saves_per_100_views": 19.3,
+      "opens_per_100_views": 11.3
+    },
+    {
+      "_id": 38,
+      "start": "2026-09-13 16:00:25",
+      "views": 8435,
+      "saves": 1695,
+      "opens": 1013,
+      "active_users": 477,
+      "saves_per_100_views": 20.1,
+      "opens_per_100_views": 12.0
+    },
+    {
+      "_id": 39,
+      "start": "2026-09-20 16:00:20",
+      "views": 9752,
+      "saves": 2105,
+      "opens": 1233,
+      "active_users": 620,
+      "saves_per_100_views": 21.6,
+      "opens_per_100_views": 12.6
+    },
+    {
+      "_id": 40,
+      "start": "2026-09-27 16:00:23",
+      "views": 9830,
+      "saves": 2048,
+      "opens": 1252,
+      "active_users": 760,
+      "saves_per_100_views": 20.8,
+      "opens_per_100_views": 12.7
+    },
+    {
+      "_id": 41,
+      "start": "2026-10-04 16:00:07",
+      "views": 21968,
+      "saves": 4774,
+      "opens": 2805,
+      "active_users": 1173,
+      "saves_per_100_views": 21.7,
+      "opens_per_100_views": 12.8
+    },
+    {
+      "_id": 42,
+      "start": "2026-10-11 16:00:02",
+      "views": 28869,
+      "saves": 6999,
+      "opens": 4174,
+      "active_users": 1531,
+      "saves_per_100_views": 24.2,
+      "opens_per_100_views": 14.5
+    },
+    {
+      "_id": 43,
+      "start": "2026-10-18 16:00:06",
+      "views": 18761,
+      "saves": 4736,
+      "opens": 2875,
+      "active_users": 1520,
+      "saves_per_100_views": 25.2,
+      "opens_per_100_views": 15.3
+    },
+    {
+      "_id": 44,
+      "start": "2026-10-25 16:00:25",
+      "views": 19563,
+      "saves": 5100,
+      "opens": 2914,
+      "active_users": 1556,
+      "saves_per_100_views": 26.1,
+      "opens_per_100_views": 14.9
+    },
+    {
+      "_id": 45,
+      "start": "2026-11-01 16:00:02",
+      "views": 20487,
+      "saves": 5441,
+      "opens": 3132,
+      "active_users": 1649,
+      "saves_per_100_views": 26.6,
+      "opens_per_100_views": 15.3
+    },
+    {
+      "_id": 46,
+      "start": "2026-11-08 16:00:06",
+      "views": 21832,
+      "saves": 5689,
+      "opens": 3231,
+      "active_users": 1728,
+      "saves_per_100_views": 26.1,
+      "opens_per_100_views": 14.8
+    },
+    {
+      "_id": 47,
+      "start": "2026-11-15 16:00:09",
+      "views": 23934,
+      "saves": 6263,
+      "opens": 3780,
+      "active_users": 1769,
+      "saves_per_100_views": 26.2,
+      "opens_per_100_views": 15.8
+    },
+    {
+      "_id": 48,
+      "start": "2026-11-22 16:00:11",
+      "views": 38353,
+      "saves": 10664,
+      "opens": 6061,
+      "active_users": 2064,
+      "saves_per_100_views": 27.8,
+      "opens_per_100_views": 15.8
+    },
+    {
+      "_id": 49,
+      "start": "2026-11-29 16:00:06",
+      "views": 51823,
+      "saves": 14744,
+      "opens": 8506,
+      "active_users": 2252,
+      "saves_per_100_views": 28.5,
+      "opens_per_100_views": 16.4
+    },
+    {
+      "_id": 50,
+      "start": "2026-12-06 16:00:01",
+      "views": 41668,
+      "saves": 12557,
+      "opens": 7255,
+      "active_users": 1972,
+      "saves_per_100_views": 30.1,
+      "opens_per_100_views": 17.4
+    }
+  ],
+  "A5 未被滿足的搜尋需求": [
+    {
+      "keyword": "資料分析",
+      "searches": 3413,
+      "users": 1065,
+      "jobs": 2,
+      "companies": 2,
+      "searches_per_job": 1706.5
+    },
+    {
+      "keyword": "Frontend",
+      "searches": 2556,
+      "users": 954,
+      "jobs": 2,
+      "companies": 2,
+      "searches_per_job": 1278.0
+    },
+    {
+      "keyword": "Backend",
+      "searches": 2592,
+      "users": 984,
+      "jobs": 3,
+      "companies": 3,
+      "searches_per_job": 864.0
+    },
+    {
+      "keyword": "Machine Learning",
+      "searches": 2077,
+      "users": 808,
+      "jobs": 5,
+      "companies": 4,
+      "searches_per_job": 415.4
+    },
+    {
+      "keyword": "Business Analyst",
+      "searches": 1771,
+      "users": 649,
+      "jobs": 8,
+      "companies": 4,
+      "searches_per_job": 221.4
+    },
+    {
+      "keyword": "Data Analyst",
+      "searches": 1779,
+      "users": 623,
+      "jobs": 11,
+      "companies": 4,
+      "searches_per_job": 161.7
+    },
+    {
+      "keyword": "實習",
+      "searches": 2280,
+      "users": 878,
+      "jobs": 24,
+      "companies": 6,
+      "searches_per_job": 95.0
+    },
+    {
+      "keyword": "軟體工程師",
+      "searches": 2508,
+      "users": 973,
+      "jobs": 27,
+      "companies": 2,
+      "searches_per_job": 92.9
+    },
+    {
+      "keyword": "Firmware",
+      "searches": 2549,
+      "users": 985,
+      "jobs": 56,
+      "companies": 12,
+      "searches_per_job": 45.5
+    },
+    {
+      "keyword": "Software Engineer",
+      "searches": 2554,
+      "users": 983,
+      "jobs": 102,
+      "companies": 22,
+      "searches_per_job": 25.0
+    },
+    {
+      "keyword": "Analyst",
+      "searches": 1793,
+      "users": 664,
+      "jobs": 112,
+      "companies": 31,
+      "searches_per_job": 16.0
+    },
+    {
+      "keyword": "Data",
+      "searches": 1838,
+      "users": 754,
+      "jobs": 147,
+      "companies": 30,
+      "searches_per_job": 12.5
+    },
+    {
+      "keyword": "PM",
+      "searches": 2112,
+      "users": 743,
+      "jobs": 233,
+      "companies": 49,
+      "searches_per_job": 9.1
+    },
+    {
+      "keyword": "AI",
+      "searches": 2951,
+      "users": 1048,
+      "jobs": 522,
+      "companies": 68,
+      "searches_per_job": 5.7
+    },
+    {
+      "keyword": "Engineer",
+      "searches": 3583,
+      "users": 1196,
+      "jobs": 2099,
+      "companies": 72,
+      "searches_per_job": 1.7
+    }
+  ]
+}

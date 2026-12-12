@@ -10,7 +10,5 @@ JOB 的兩組 CK 為 job\_id 與 \{source\_key, source\_job\_id\}。收藏的 st
 \heading{4NF：把獨立的多值資料分開}
 若合成 $R(user\_id,skill\_id,city\_name)$，使用者會兩種技能，也接受兩個城市，就需要存成四種組合。拆成 USER\_SKILL 與 PREFERRED\_CITY 後可做 Lossless Join，兩種獨立多值也能各自修改。職缺的技能、地點及職務採相同分解。依這次多值獨立的語意，十五張核心表可達 4NF。
 
-完整求職回答和履歷另外用 JSONB 或 JSON 保存，讓欄位可以隨功能增加。會拿來 JOIN 的技能與職務仍存進核心關聯，並在同一個 transaction 更新。這樣十五張核心表負責關聯查詢，完整回答與履歷也能依原本的格式保存。
-
-\subsection{NoSQL 設計}
-MongoDB 的 events 保存 event\_id、event、timestamp、person\_id 及 properties。查看職缺、追蹤公司和登入要記的內容不同，可以把各自需要的欄位放在 properties。PostgreSQL 保存使用者目前的收藏與追蹤，MongoDB 記錄操作過程。PostHog 用於網站行為分析，透過 HogQL 查看統計結果。
+\heading{刻意保留的冗餘}
+原網站的完整求職回答存在 \rel{web\_profile} 的 JSONB 中，其中也包含技能與目標職務，這和 USER\_SKILL、USER\_TARGET\_ROLE 是重複的資料，不符合正規化的精神。我們保留它是因為求職回答的題目會隨功能增加，用 JSONB 可以不必一直修改 schema，前端也能依原本的格式讀回；但推薦與分析需要 JOIN 的技能與職務，仍然拆進核心關聯表並建立索引。重複的風險是兩邊不一致，因此後端在同一個交易中同時更新 JSONB 與核心表，任何一邊失敗就一起回滾。履歷文件也用 JSON 保存在履歷服務中，不參與關聯查詢。

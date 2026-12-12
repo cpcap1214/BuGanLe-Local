@@ -149,7 +149,7 @@ def jobs(request:Request,q:str='',company:str='',job_type:str='',work_mode:str='
   scored=f"WITH candidates AS ({base}), scored AS (SELECT *,round(coalesce(matched::numeric/nullif(required,0),0)*60+CASE WHEN role_match THEN 30 ELSE 0 END,1) AS score FROM candidates WHERE {eligibility}) "
   total=c.execute(scored+'SELECT count(*) n FROM scored',params).fetchone()['n']
   rows=c.execute(scored+f'SELECT * FROM scored ORDER BY {rank} LIMIT 24 OFFSET %(offset)s',params).fetchall()
-  if q:emit(c,'job_search',uid,company_id=company,job_type=job_type,results=total)
+  if q:emit(c,'job_search',uid,keyword=q,company_id=company,job_type=job_type,results=total)
   return {'items':decorate(c,rows),'total':total,'page':page,'pages':max(1,(total+23)//24),'configured':configured}
 @app.get('/api/job/{job_id:path}')
 def job_detail(job_id:str,request:Request):

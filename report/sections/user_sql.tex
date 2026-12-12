@@ -1,42 +1,64 @@
-\subsection{一般使用者與營運操作}
-\texttt{:uid} 取自 session，其餘參數由 psycopg 綁定。
+\subsection{重要功能及對應的 SQL 指令}
+本節列出第 1.2 節中最常被使用的功能所執行的 SQL 指令。為了方便閱讀，參數寫成 \texttt{:uid} 這類名稱，其中 \texttt{:uid} 一律取自後端驗證過的 session；實際程式以 psycopg 的參數化查詢傳入使用者輸入的值，避免 SQL injection。第~\ref{sec:analysis} 節則列出資料分析師執行的分析功能。
 
-\heading{U1：搜尋可應徵的職缺}
-依關鍵字查職稱與公司，只顯示 active，依時間及 ID 分頁。
+\subsubsection{給 User 的功能}
+\heading{U1：搜尋職缺}
+依關鍵字比對職稱與公司名稱，只顯示 active，依收錄時間與 job\_id 排序，每頁 24 筆。排序欄位對應部分索引 job\_active\_seen\_idx（第~\ref{sec:performance} 節）。
 \begin{lstlisting}
-SELECT j.job_id,c.company_name,j.title FROM job j
-JOIN company c USING(company_id)
+SELECT j.job_id,c.company_name,j.title,j.job_type,j.work_mode
+FROM job j JOIN company c USING(company_id)
 WHERE j.status='active'
-AND (j.title ILIKE :keyword OR c.company_name ILIKE :keyword)
-ORDER BY j.first_seen_at DESC,j.job_id LIMIT 30 OFFSET :offset;
+  AND (j.title ILIKE :keyword OR c.company_name ILIKE :keyword)
+ORDER BY j.first_seen_at DESC,j.job_id LIMIT 24 OFFSET :offset;
 \end{lstlisting}
 \heading{U2：查看收藏清單}
-收藏頁保留 inactive，讓使用者知道原先的工作已下架。
+收藏頁不限制職缺狀態，已下架的職缺仍會出現並標示 inactive。
 \begin{lstlisting}
-SELECT j.job_id,j.title,j.status FROM job_preference p
-JOIN job j USING(job_id)
-WHERE p.user_id=:uid AND p.state='saved'
-ORDER BY p.updated_at DESC,j.job_id;
+SELECT j.job_id,j.title,j.status FROM job_preference p JOIN job j USING(job_id)
+WHERE p.user_id=:uid AND p.state='saved' ORDER BY p.updated_at DESC,j.job_id;
 \end{lstlisting}
 \heading{U3：收藏或隱藏職缺}
-以複合 PK 及 UPSERT 維持一種目前狀態。
+假設情境為「使用者以『地點不符』隱藏一筆職缺」。後端在同一個交易中先取得「這位使用者與這筆職缺」的 advisory lock（原因見第~\ref{sec:concurrency} 節），讀取舊狀態，再以複合主鍵 UPSERT，最後把行為事件寫進 outbox。狀態沒有改變時不寫事件。
 \begin{lstlisting}
+BEGIN;
+SELECT pg_advisory_xact_lock(hashtextextended(:uid||:job_id,0));
+SELECT state,reason_code FROM job_preference
+WHERE user_id=:uid AND job_id=:job_id;
 INSERT INTO job_preference(user_id,job_id,state,reason_code)
-VALUES(:uid,:job_id,:state,:reason)
+VALUES(:uid,:job_id,'hidden','wrong_location')
 ON CONFLICT(user_id,job_id) DO UPDATE SET state=EXCLUDED.state,
-reason_code=EXCLUDED.reason_code,updated_at=clock_timestamp();
+  reason_code=EXCLUDED.reason_code,updated_at=clock_timestamp();
+INSERT INTO event_outbox(actor_id,event,properties)
+VALUES(:uid,'job_hidden','{"job_id":"...","reason_code":"wrong_location"}');
+COMMIT;
 \end{lstlisting}
-\heading{U4：查看追蹤公司的職缺}
-追蹤公司的工作仍排除個人隱藏狀態。
+取消收藏時只刪除目前仍是 saved 的關係；如果另一個畫面已經改成 hidden，這行不會刪到任何資料。
 \begin{lstlisting}
-SELECT j.job_id,j.title FROM company_follow f JOIN job j USING(company_id)
-WHERE f.user_id=:uid AND j.status='active'
-AND NOT EXISTS(SELECT 1 FROM job_preference p
- WHERE p.user_id=f.user_id AND p.job_id=j.job_id AND p.state='hidden');
+DELETE FROM job_preference WHERE user_id=:uid AND job_id=:job_id AND state='saved';
 \end{lstlisting}
-\heading{U5：Admin 修改或下架職缺}
-只有 Admin 可更新，revision 避免舊畫面覆蓋。下架保留收藏與工作紀錄。
+\heading{U4：更新職涯資料}
+使用者可能同時開兩個畫面，所以職涯資料用 revision 記錄版本。版本檢查、主資料與技能、職務、城市三張子表在同一個交易更新；UPDATE 沒有更新到任何資料列，代表版本已被別的畫面改過，後端 ROLLBACK 並回傳 HTTP 409。
 \begin{lstlisting}
-UPDATE job SET title=:title,status=:status,revision=revision+1
+BEGIN;
+UPDATE career_profile SET current_title=:title,experience_range=:exp,
+  preferred_work_mode=:mode,revision=revision+1,updated_at=clock_timestamp()
+WHERE user_id=:uid AND revision=:read_revision RETURNING revision;
+DELETE FROM user_skill WHERE user_id=:uid;
+INSERT INTO user_skill(user_id,skill_id) VALUES(:uid,:skill_1),(:uid,:skill_2);
+-- user_target_role 與 preferred_city 以相同方式替換
+COMMIT;
+\end{lstlisting}
+「追蹤」分頁的查詢與 U1 相同，只是多了 \texttt{EXISTS(SELECT 1 FROM company\_follow f WHERE f.company\_id=j.company\_id AND f.user\_id=:uid)} 的條件，並以 NOT EXISTS 排除自己已隱藏的職缺；追蹤本身以 \texttt{INSERT ... ON CONFLICT DO NOTHING} 寫入，重複按下不會出錯。
+
+\subsubsection{給 Admin 的功能}
+\heading{U5：修改或下架職缺}
+只有 Admin 可以呼叫。revision 避免兩位 Admin 用舊畫面互相覆蓋；下架只把 status 改成 inactive，收藏與職缺紀錄都保留。
+\begin{lstlisting}
+UPDATE job SET title=:title,job_type=:type,work_mode=:mode,status='inactive',
+  revision=revision+1
 WHERE job_id=:job_id AND revision=:read_revision RETURNING revision;
+\end{lstlisting}
+手動建立的職缺若是誤建，可以實體刪除；條件中的 \texttt{source\_key='manual'} 讓官網職缺不會被刪除，後端會提示改用下架：
+\begin{lstlisting}
+DELETE FROM job WHERE job_id=:job_id AND source_key='manual' RETURNING job_id;
 \end{lstlisting}

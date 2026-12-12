@@ -1,7 +1,8 @@
-\subsection{SQL 效能優化與索引}
+\FloatBarrier
+\subsection{SQL 指令效能優化與索引建立分析}\label{sec:performance}
 \heading{索引配置與查詢方式}
-使用者搜尋職缺時，會依公司、類型或地點篩選，也會反過來查哪些工作需要某項技能。因此索引要配合 WHERE、JOIN 與 ORDER BY 的欄位順序，讓資料庫直接找到需要的資料。下表列出主鍵與 Unique 限制以外的索引。
-\begin{table}[H]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+使用者搜尋職缺時，會依公司、類型或地點篩選，也會反過來查哪些工作需要某項技能。因此索引要配合 WHERE、JOIN 與 ORDER BY 的欄位順序，讓資料庫直接找到需要的資料。表~\ref{tab:indexes} 列出主鍵與 Unique 限制以外的索引。
+\begin{table}[!hb]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}X@{}}\toprule
 索引 & 欄位與條件 & 用途\\\midrule
 \texttt{job\_\allowbreak{}active\_\allowbreak{}seen\_\allowbreak{}idx} & JOB(first\_seen\_at DESC, job\_id)，僅 active & 全部職缺依收錄時間排序\\
@@ -13,18 +14,13 @@
 \texttt{job\_\allowbreak{}role\_\allowbreak{}reverse\_\allowbreak{}idx} & JOB\_ROLE(occupation\_id, job\_id) & 依目標職務找職缺\\
 \texttt{preference\_\allowbreak{}user\_\allowbreak{}state\_\allowbreak{}idx} & JOB\_PREFERENCE(user\_id, state, updated\_at DESC) & 收藏與隱藏清單\\
 \texttt{event\_\allowbreak{}pending\_\allowbreak{}idx} & EVENT\_OUTBOX(created\_at)，僅 delivered\_at IS NULL & 依時間取待傳送事件\\
-\bottomrule\end{tabularx}\caption{主鍵與 Unique 限制以外的索引}
+\bottomrule\end{tabularx}\caption{主鍵與 Unique 限制以外的索引}\label{tab:indexes}
 \end{table}
-例如單一公司的列表會先固定 company\_id，再依 first\_seen\_at 與 job\_id 排序，所以把公司代號放在最前面。全部職缺列表沒有固定公司，就另外用以時間開頭的索引。工作類型與地點查詢也各自依篩選欄位建立索引。
-
-\heading{部分索引與複合主鍵}
-職缺列表只顯示 active，所以三個列表索引都加上 WHERE status='active'。職缺下架後仍保存在 JOB，但會移出這些索引。event\_pending\_idx 也只保存尚未送達的事件，讓 worker 集中讀取待處理資料。
-
-主鍵本身也會建立唯一索引。JOB\_SKILL 的 (job\_id, skill\_id) 適合依工作讀取技能，反向索引 (skill\_id, job\_id) 則配合從技能找工作。後面分別比較整批推薦查詢、SQL 改寫，以及保留主鍵後再加入反向索引的效果。
+索引欄位的順序配合查詢條件：單一公司的列表先固定 company\_id，再依 first\_seen\_at 與 job\_id 排序，所以公司代號放在最前面；全部職缺列表沒有固定公司，就另外用以時間開頭的索引。職缺列表只顯示 active，所以三個列表索引都是加上 WHERE status='active' 的部分索引，下架的職缺仍留在 JOB，但會移出這些索引；event\_pending\_idx 也只保存尚未送達的事件。主鍵本身也是唯一索引，例如 JOB\_SKILL 的 (job\_id, skill\_id) 適合依職缺讀取技能，反向索引 (skill\_id, job\_id) 則配合從技能找職缺。以下比較整批推薦查詢的索引效果、A3 分析的 SQL 改寫，並檢查收藏清單的索引是否真的需要。
 
 \heading{測試環境與比較方式}
 使用 Apple M4 Pro、Docker 2 vCPU、PostgreSQL 18.7。每組固定資料、參數與輸出條件，暖機後各跑五次 EXPLAIN (ANALYZE,BUFFERS)，取 Execution Time 中位數，並比對結果與排序。索引實驗使用真實資料的 TEMP 副本，查詢改寫則保留相同索引配置。
-\clearpage
+\Needspace{6\baselineskip}
 \heading{使用者查詢所有推薦職缺}
 這邊以使用者會 Python、SQL，目標是軟體職務作為條件，對全部 4,965 筆有效職缺計算技能符合比例與職務加分，再列出所有符合的職缺。查詢會用到 31,955 筆技能關係與 5,370 筆職務關係，不限定單一公司，也不限制回傳二十筆。
 
@@ -54,68 +50,33 @@ ORDER BY score DESC,job_id;
 這次共找出 1,933 筆符合的職缺，前後的職缺、特徵、分數與順序都相同。中位數從 52,753.600 ms 降到 241.726 ms，大約快 218.2 倍。技能符合比例最高 60 分，目標職務符合再加 30 分。
 
 \heading{從執行計畫看差異}
-未建索引時，兩個技能計數都各對 4,965 筆工作執行一次 Seq Scan，每次都檢查 31,955 筆關係，合計約 3.17 億次資料列檢查。建立後改用技能複合索引做 Index Only Scan，直接找該工作的關係。這份計畫仍有 Heap Fetches，所以也會回表確認部分資料。
+未建索引時，兩個技能計數都各對 4,965 筆職缺執行一次 Seq Scan，每次都檢查 31,955 筆關係，合計約 3.17 億次資料列檢查。建立後改用技能複合索引做 Index Only Scan，直接找到該職缺的關係（仍有少量 Heap Fetches 回表確認）；職務條件則由 PostgreSQL 掃描職務表一次並建立查找集合。最後仍須計算分數並排序，主要的改善來自不再反覆掃描技能關係。
 
-本次計畫實際使用的是技能複合索引。職務符合條件由 PostgreSQL 掃描職務表一次，再建立查找集合。最後仍須計算分數並排序，主要改善來自減少技能關係的反覆掃描。
-\clearpage
-
-\heading{多表查詢：相關子查詢改為先彙總再 JOIN}
-推薦需要每筆工作的技能總數、符合技能數與職務關係。直覺寫法是在 SELECT 中放相關子查詢，替每筆工作各查一次。即使已有索引，技能總數與符合數仍要分別計算。這邊改為先整理整張關係表，再接回工作，讓相同資料只需彙總一次。
+\heading{改寫 A3「推薦公式驗證」：相關子查詢改為先彙總再 JOIN}
+A3 要替 job\_preference 的每一筆紀錄計算職務是否符合、技能符合數與職缺的技能總數。最初的寫法在 SELECT 中放三個相關子查詢（EXISTS 檢查職務、兩個 count 計算技能），替每一筆紀錄各查一次。雖然每個子查詢都能用主鍵做 Index Only Scan（每次約 0.002 毫秒），但執行計畫顯示它們各被執行了 153,690 次，合計約 46 萬次索引查找。改寫後（程式碼見 \texttt{analysis.sql}）先把三種資訊各自彙總成一張中間結果：JOB\_SKILL 只掃描一次、彙總成 4,499 筆職缺的技能總數；收藏紀錄與 JOB\_SKILL、USER\_SKILL 以 Hash Join 一次算出 91,672 組「使用者—職缺」的技能符合數；職務符合也以 Hash Join 一次找出。最後再用三個 LEFT JOIN 接回 job\_preference，沒有對應資料的以 coalesce 補 0。
 \begin{lstlisting}
-WITH skills AS (
- SELECT job_id,count(*) AS required,
- count(*) FILTER(WHERE skill_id=ANY(:skill_ids)) AS matched
- FROM job_skill GROUP BY job_id
-), roles AS (
- SELECT DISTINCT job_id FROM job_role WHERE occupation_id=:role_id
-), features AS (
- SELECT j.job_id,coalesce(s.required,0) AS required,
- coalesce(s.matched,0) AS matched,(r.job_id IS NOT NULL) AS role_match
- FROM job j LEFT JOIN skills s USING(job_id)
- LEFT JOIN roles r USING(job_id) WHERE j.status='active'
-)
-SELECT *,round(coalesce(matched::numeric/nullif(required,0),0)*60
- +CASE WHEN role_match THEN 30 ELSE 0 END,1) AS score
-FROM features ORDER BY score DESC,job_id LIMIT 20;
+WITH required AS (SELECT job_id,count(*) AS n FROM job_skill GROUP BY job_id),
+matched AS (SELECT p.user_id,p.job_id,count(*) AS n
+  FROM job_preference p JOIN job_skill js USING(job_id)
+  JOIN user_skill us ON us.user_id=p.user_id AND us.skill_id=js.skill_id
+  GROUP BY 1,2),
+role_hit AS (SELECT DISTINCT p.user_id,p.job_id
+  FROM job_preference p JOIN job_role jr USING(job_id)
+  JOIN user_target_role tr ON tr.user_id=p.user_id
+   AND tr.occupation_id=jr.occupation_id)
+SELECT p.state,(r.user_id IS NOT NULL) AS role_match,
+  coalesce(m.n::numeric/nullif(q.n,0),0) AS overlap
+FROM job_preference p LEFT JOIN required q USING(job_id)
+LEFT JOIN matched m USING(user_id,job_id) LEFT JOIN role_hit r USING(user_id,job_id);
 \end{lstlisting}
-這邊以 Python、SQL 和軟體職務作為查詢條件，用相同的技能與職務公式排序，取前二十筆。改寫前後得到的職缺、特徵、分數和順序都相同。
 \begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
 \begin{tabular}{@{}lrrrrrr@{}}\toprule
 寫法（ms） & 第1次 & 第2次 & 第3次 & 第4次 & 第5次 & 中位數\\\midrule
-相關子查詢 & 29.176 & 29.360 & 29.451 & 29.045 & 29.067 & 29.176\\
-先彙總再 JOIN & 6.910 & 6.853 & 6.847 & 6.834 & 6.844 & 6.847\\\bottomrule
-\end{tabular}\caption{相同資料與參數的 SQL 改寫比較}
+相關子查詢 & 1,157.2 & 1,240.8 & 1,335.3 & 1,141.8 & 1,155.1 & 1,157.2\\
+先彙總再 JOIN & 259.1 & 253.2 & 278.7 & 258.1 & 261.1 & 259.1\\\bottomrule
+\end{tabular}\caption{A3 在 153,690 筆收藏紀錄上的兩種寫法}
 \end{table}
-中位數從 29.176 ms 降到 6.847 ms，大約快 4.3 倍。從執行計畫看，原寫法用於排序的兩項技能計數各執行 4,965 次。改寫後只掃描一次 31,955 筆 JOB\_SKILL，以 HashAggregate 整理成 4,499 筆工作技能摘要，再透過 Hash Join 接回 4,965 筆工作。職務條件則使用反向索引找出 1,652 筆關係。
+兩種寫法的八組結果完全相同，中位數從 1,157.2 ms 降到 259.1 ms，大約快 4.5 倍。這個例子說明索引並不能解決所有問題：每次查找已經很快，但「查找的次數」才是瓶頸，先檢查查詢是否讓資料庫重複做大量相同的工作，常常比加索引更有效。
 
-LEFT JOIN 保留沒有技能資料的工作，再用 coalesce 把缺少的計數設成 0。分數公式以 nullif 處理技能總數為 0 的情況，改寫前後可以維持相同結果。這一組比較固定取前二十筆，用來觀察查詢寫法對重複計算的影響。
-
-\clearpage
-\heading{保留主鍵後，加入技能反向索引}
-使用者選擇 Python 等技能時，需要從技能反過來找相關工作。JOB\_SKILL 的主鍵是 (job\_id, skill\_id)，資料先依工作分組。反向索引改以 skill\_id 開頭，讓同一技能的工作排在一起，並帶上查詢要回傳的 job\_id。
-
-這組保留複合主鍵，只比較加入額外反向索引前後的差異。兩邊都使用相同的 31,955 筆技能關係，條件固定為 Python，結果與順序也逐筆比對。
-\begin{lstlisting}
-CREATE INDEX job_skill_reverse_idx ON job_skill(skill_id,job_id);
-SELECT job_id FROM job_skill WHERE skill_id=:python_id ORDER BY job_id;
-\end{lstlisting}
-\begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
-\begin{tabular}{@{}lrrrrrr@{}}\toprule
-條件（ms） & 第1次 & 第2次 & 第3次 & 第4次 & 第5次 & 中位數\\\midrule
-只有主鍵 & 1.057 & 1.006 & 1.024 & 1.012 & 0.997 & 1.012\\
-加反向索引 & 0.258 & 0.237 & 0.234 & 0.228 & 0.206 & 0.234\\
-\bottomrule\end{tabular}\caption{保留相同主鍵配置的技能反向索引比較}
-\end{table}
-查詢回傳 531 筆職缺，中位數由 1.012 ms 降到 0.234 ms，大約快 4.3 倍。原計畫以 Seq Scan 讀取整張關係表。加入後改為 Bitmap Index Scan 找到符合的索引位置，再用 Bitmap Heap Scan 讀取對應資料列，最後以 Sort 維持 job\_id 順序。這個結果可以看出欄位順序對反向查詢的影響。
-
-\heading{推薦資料的讀取與更新}
-\begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
-\begin{tabularx}{\textwidth}{@{}p{2.5cm}X@{}}\toprule
-調整項目 & 處理方式\\\midrule
-候選資料 & 候選 CTE 只帶 scalar distance，減少反覆傳遞向量與特徵。\\
-職缺更新 & source-input fingerprint 先篩出新增或改變的職缺，再做 enrichment。\\
-推薦快取 & 依使用者輸入、偏好與資料版本快取已選出的推薦結果。\\
-分批讀取 & 先用精簡資料評分，選出後才讀完整說明。預先計算限近期活躍者。\\\bottomrule
-\end{tabularx}\caption{推薦流程的資料庫與傳輸優化}
-\end{table}
-對同一批 225 筆 active 職缺量測，每筆完整資料平均 6,916.1 bytes，評分時先讀需要的欄位後降為 577.1 bytes，JSON 文字大小減少 91.66\%。
+\heading{收藏清單的索引真的需要嗎？}
+我們原本為 U2 建立了 preference\_user\_state\_idx (user\_id, state, updated\_at DESC)。在 job\_preference 的 TEMP 副本上，以收藏數位於第 90 百分位的使用者（46 筆收藏）比較，只有主鍵時中位數 0.068 ms，加上索引後 0.07 ms，幾乎沒有差別。原因是主鍵 (user\_id, job\_id) 本身就以 user\_id 開頭，已經能直接找到這位使用者的幾十筆資料，兩種計畫最後也都還要排序。以目前每人平均約 36 筆互動的規模，這個索引反而只增加寫入成本；等到單一使用者的資料成長到需要分頁時，它才會有幫助。

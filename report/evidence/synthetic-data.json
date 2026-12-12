@@ -1,0 +1,42 @@
+{
+ "seed": 115,
+ "synthetic_users": 5000,
+ "removed_previous_users": 5000,
+ "removed_previous_events": 781839,
+ "generated": {
+  "job_preference": 153690,
+  "saved": 84570,
+  "hidden": 69120,
+  "company_follow": 8089,
+  "mongodb_events": 744762,
+  "events_by_type": {
+   "job_viewed": 325381,
+   "job_search": 176999,
+   "job_saved": 84570,
+   "job_hidden": 69120,
+   "job_source_opened": 49240,
+   "sign_in_completed": 20146,
+   "preferences_saved": 11217,
+   "company_followed": 8089
+  }
+ },
+ "table_counts": {
+  "user_account": 5003,
+  "user_role": 5012,
+  "career_profile": 5003,
+  "user_skill": 33736,
+  "user_target_role": 8299,
+  "preferred_city": 4816,
+  "job_preference": 153690,
+  "company_follow": 8089,
+  "company": 99,
+  "job": 4965,
+  "job_location": 5672,
+  "skill": 255,
+  "occupation": 12,
+  "job_skill": 31955,
+  "job_role": 5370,
+  "mongodb.events": 744800
+ },
+ "seconds": 33.4
+}

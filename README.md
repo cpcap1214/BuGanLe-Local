@@ -6,7 +6,7 @@
 
 ## 期末書面報告
 
-- [查看完整報告 PDF（20 頁）](report/BuGanLe_final_report.pdf)
+- [查看完整報告 PDF（20 頁以內）](report/BuGanLe_final_report.pdf)
 - [報告原始檔、重建方式與效能比較](report/README.md)
 
 報告首頁也附有本儲存庫連結。原始檔包含 LaTeX、ER 與 schema 圖、資料字典、SQL 與實測查詢計畫，方便組員一起修改。
@@ -82,7 +82,17 @@ Google／Apple 的正式 OAuth 與 App Store 付款需要外部服務設定。�
 
 隨附 2026-12-05 的正式公開資料快照：4,965 筆職缺、99 家公司、255 個技能、12 種職務、31,955 筆技能關聯、5,370 筆職務關聯與 5,672 筆地點。包含當時 active 職缺與官方來源網址，沒有複製正式帳號、私人履歷或付款資料。職缺狀態以來源公司的最新公告為準。
 
-來源摘要與雜湊見 `data/manifest.json`、`data/SHA256SUMS`。展示帳號由安裝程序建立，MongoDB 的事件來自本機實際操作及驗證，不是正式 PostHog 的歷史流量。
+來源摘要與雜湊見 `data/manifest.json`、`data/SHA256SUMS`。展示帳號由安裝程序建立。
+
+## 生成使用者資料（報告第 3.1 節）
+
+求職者的帳號、偏好與行為無法取得真實資料，報告使用的 5,000 位使用者、153,690 筆收藏或隱藏、8,089 筆公司追蹤與約 74 萬筆 MongoDB 事件，由下列腳本以固定亂數種子生成。服務啟動後在專案根目錄執行（約 30 秒）：
+
+```sh
+./scripts/compose.sh exec -T app python - < scripts/generate_synthetic_data.py
+```
+
+生成的帳號以 `synth_` 開頭、密碼不公開，無法登入；事件帶有 `properties.synthetic` 標記。重跑會先刪除上一輪的生成資料再重建，不影響職缺與展示帳號。可用 `--users`、`--seed`、`--mean-interactions` 調整規模，例如在 `python -` 後加上 `--users 2000`。生成規則見報告第 3.1 節，輸出摘要保存於 `report/evidence/synthetic-data.json`。
 
 ## 架構
 

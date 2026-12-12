@@ -1,0 +1,28 @@
+\subsection{資料庫建置方式及資料來源說明}
+表~\ref{tab:data} 列出各資料表的資料量與來源。職缺、公司與分類是 2026/12/5 從 99 家公司官方招募網站取得的真實資料：來源 adapter 統一職缺代號、內容、地點及網址，缺少的刊登時間保留 NULL，工作模式不明則記為 unknown。技能與職務分類由職缺內容比對技能與職務詞庫而來，結果存進 JOB\_SKILL 與 JOB\_ROLE。
+\begin{table}[!hb]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabular}{@{}>{\ttfamily}lrl@{}}\toprule
+\textrm{資料表／Collection} & 資料筆數 & 來源\\\midrule
+company & 99 & 官方招募網站\\
+job & 4,965 & 官方招募網站\\
+job\_location & 5,672 & 官方招募網站\\
+skill、occupation & 255、12 & 技能與職務詞庫\\
+job\_skill、job\_role & 31,955、5,370 & 職缺內容分類\\
+user\_account & 5,003 & 生成 5,000 筆，另有 3 個展示帳號\\
+user\_role & 5,012 & 每人都有 User 身分，其中 9 人另有 Admin 身分\\
+career\_profile & 5,003 & 生成\\
+user\_skill、user\_target\_role & 33,736、8,299 & 生成\\
+preferred\_city & 4,816 & 生成（約四成使用者不限地點）\\
+job\_preference & 153,690 & 生成（收藏 84,570、隱藏 69,120）\\
+company\_follow & 8,089 & 生成\\\midrule
+\textrm{MongoDB} events & 744,800 & 生成 744,762 筆，其餘為本機實際操作\\\bottomrule
+\end{tabular}\caption{各資料表的資料量}\label{tab:data}
+\end{table}
+求職者的帳號與偏好無法取得真實資料，所以我們寫了 \texttt{scripts/generate\_synthetic\_data.py}，以固定的亂數種子生成 5,000 位使用者。為了讓資料接近真實情況，生成規則如下：
+\begin{itemize}
+\item \textbf{身分與職務}：58\% 是學生、27\% 有一到兩年經驗、15\% 有三年以上經驗。每人有一到三個目標職務，依學生的興趣加權（軟體工程師最多）。技能從「同職務的職缺最常要求的技能」加權抽樣，所以使用者的技能組合會和目標職務的需求相關，但不會完全一樣。
+\item \textbf{時間}：註冊時間分布在 2026/9/1 到 12/10，隨學期逐漸成長，10 月實習招募季與 11 月底新鮮人季較多。每人在註冊後的幾週內最活躍，操作集中在晚上 8 到 11 點，週末較少。
+\item \textbf{收藏與隱藏}：每人的互動次數呈長尾分布（中位數 23 次、前 10\% 超過 82 次，約 15\% 的人註冊後沒有收藏或隱藏）。職務符合、技能重疊越多、地點符合的職缺越容易被收藏；隱藏原因依實際不符的條件決定，例如學生遇到資深職缺時多半選「年資不符」。收藏或隱藏的時間一定晚於註冊與職缺上架。
+\item \textbf{行為事件}：每一筆收藏或隱藏之前都有一筆查看紀錄，部分前面還有搜尋；收藏後有 45\% 會點開官方網址。另外也生成沒有決定收藏與否的瀏覽、登入紀錄，以及未登入訪客的搜尋與瀏覽。搜尋關鍵字依目標職務選擇使用者實際會輸入的詞，例如「Frontend」「Data Analyst」「實習」。
+\end{itemize}
+生成的帳號都以 \texttt{synth\_} 開頭且無法登入，事件帶有 synthetic 標記，重跑腳本會先清除上一輪的生成資料再重建，不影響職缺與展示帳號。

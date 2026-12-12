@@ -1,34 +1,87 @@
-\subsection{資料分析}
-這邊用五項查詢整理職缺與使用情況。A1 至 A4 用 PostgreSQL，A5 用 MongoDB。
+\subsection{資料分析功能}\label{sec:analysis}
+以下是資料分析師直接對資料庫執行的分析，A1 到 A3 使用 PostgreSQL，A4 使用 MongoDB，A5 同時使用兩者。完整指令放在 \path{report/sql/analysis.sql} 與 \path{report/tools/run_analyses.py}，執行結果都是 2026/12/12 以第~3.1 節的資料取得。由於使用者資料是生成的，部分結果會反映生成規則，我們在各分析中也會說明換成真實資料時，這些結果可以如何幫助營運決策。
 
-\heading{A1：各公司的有效職缺數}
-從公司做 LEFT JOIN，保留零筆有效工作的公司。查詢結果中 Micron 543 筆、聯發科 437 筆、Lam Research 279 筆，可以比較各公司的職缺數量。
+\heading{A1：各目標職務最欠缺的技能}
+比較「以某職務為目標的使用者中，有多少比例具備某技能」與「該職務的刊登中職缺有多少比例要求這項技能」，每個職務取落差最大的技能（只看至少一成職缺要求的技能）。業務經營者可以據此在推薦或履歷客製時，提醒使用者補強或強調這些技能。
 \begin{lstlisting}
-SELECT c.company_name,count(j.job_id) FILTER(WHERE j.status='active') AS jobs
-FROM company c LEFT JOIN job j USING(company_id)
-GROUP BY c.company_id ORDER BY jobs DESC;
+WITH role_jobs AS (SELECT jr.occupation_id,count(*) AS n FROM job_role jr JOIN job j USING(job_id)
+   WHERE j.status='active' GROUP BY 1),
+ demand AS (SELECT jr.occupation_id,js.skill_id,count(*) AS jobs FROM job_role jr
+   JOIN job j USING(job_id) JOIN job_skill js USING(job_id) WHERE j.status='active' GROUP BY 1,2),
+ role_users AS (SELECT occupation_id,count(*) AS n FROM user_target_role GROUP BY 1),
+ supply AS (SELECT tr.occupation_id,us.skill_id,count(*) AS users
+   FROM user_target_role tr JOIN user_skill us USING(user_id) GROUP BY 1,2),
+ gap AS (SELECT d.occupation_id,d.skill_id,100.0*d.jobs/rj.n AS demand_pct,
+   100.0*coalesce(s.users,0)/ru.n AS supply_pct,
+   row_number() OVER (PARTITION BY d.occupation_id
+     ORDER BY 100.0*d.jobs/rj.n-100.0*coalesce(s.users,0)/ru.n DESC) AS rk
+   FROM demand d JOIN role_jobs rj USING(occupation_id) JOIN role_users ru USING(occupation_id)
+   LEFT JOIN supply s USING(occupation_id,skill_id) WHERE rj.n>=100 AND d.jobs>=0.1*rj.n)
+SELECT o.occupation_name,k.skill_name,round(demand_pct,1),round(supply_pct,1)
+FROM gap g JOIN occupation o USING(occupation_id) JOIN skill k USING(skill_id)
+WHERE rk=1 ORDER BY demand_pct-supply_pct DESC;
 \end{lstlisting}
-\heading{A2：使用者為什麼隱藏職缺}
-隱藏原因一起統計次數與人數。職務不符為 45 筆、5 人，公司不符為 24 筆、5 人，可以用來調整職務與公司的偏好設定。
+落差最大的是資料分析師：77.5\% 的相關職缺要求「資料分析」，但以它為目標的使用者只有 29.5\% 填了這項技能；其次是機器學習工程師的「機器學習」（73.1\% 對 27.9\%）。這可能是使用者真的缺乏技能，也可能只是沒有填寫，因此可以在偏好設定頁提示「同職務的職缺最常要求的技能」，也能讓技能符合比例的推薦分數更準確。
+
+\heading{A2：各目標職務特別突出的隱藏原因}
+計算每個目標職務的隱藏原因占比，再除以該原因在全體的占比（lift），取每個職務 lift 最高的原因。只看占比的話，每個職務排第一的都是「技能不符」，看不出差異；lift 則能找出某個職務特有的問題。
 \begin{lstlisting}
-SELECT reason_code,count(*) AS hidden_count,
-count(DISTINCT user_id) AS users
-FROM job_preference WHERE state='hidden'
-GROUP BY reason_code ORDER BY hidden_count DESC;
+WITH h AS (SELECT tr.occupation_id,p.reason_code,count(*) AS n FROM job_preference p
+   JOIN user_target_role tr USING(user_id) WHERE p.state='hidden' GROUP BY 1,2),
+ shares AS (SELECT occupation_id,reason_code,n,
+   1.0*n/sum(n) OVER (PARTITION BY occupation_id) AS role_share,
+   1.0*sum(n) OVER (PARTITION BY reason_code)/sum(n) OVER () AS overall_share FROM h),
+ ranked AS (SELECT *,rank() OVER (PARTITION BY occupation_id
+   ORDER BY role_share/overall_share DESC) AS rk FROM shares)
+SELECT o.occupation_name,reason_code,round(100*role_share,1) AS role_pct,
+  round(100*overall_share,1) AS overall_pct,round(role_share/overall_share,2) AS lift
+FROM ranked JOIN occupation o USING(occupation_id) WHERE rk=1 ORDER BY lift DESC;
 \end{lstlisting}
-\heading{A3：有效職缺最常需要哪些技能}
-技能關係接回有效工作後彙總。跨部門協作有 2,399 筆、溝通表達 1,707 筆、問題解決 1,538 筆，可用來整理常見技能與推薦原因。
+UI/UX 設計師因「職務不符」而隱藏的比例是 26.3\%，為全體 17.8\% 的 1.48 倍，數位行銷也有 1.42 倍；專案經理則是「地點不符」偏高（1.19 倍）。若是真實資料，這表示設計與行銷職缺的職務分類詞庫最需要修正，而專案經理的推薦應該更重視地點條件。
+
+\heading{A3：推薦公式是否符合使用者的選擇}
+對每一筆收藏或隱藏，計算當時的職務是否符合與技能重疊比例，把技能重疊分成四級，觀察各組的收藏率。這可以檢驗推薦分數「技能 60 分、職務 30 分」的設計是否合理，指令與效能優化見第~\ref{sec:performance} 節。
+\begin{table}[H]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabular}{@{}lrrrr@{}}\toprule
+收藏率（筆數） & 技能重疊 0--25\% & 25--50\% & 50--75\% & 75--100\%\\\midrule
+職務不符合 & 28.1\%（36,978） & 37.9\%（2,943） & 48.1\%（131） & 66.2\%（77）\\
+職務符合 & 61.7\%（89,273） & 71.6\%（21,157） & 83.3\%（2,018） & 89.6\%（1,113）\\\bottomrule
+\end{tabular}\caption{依職務符合與技能重疊分組的收藏率}\label{tab:a4}
+\end{table}
+在相同的技能重疊下，職務符合讓收藏率提高約 34 個百分點，技能重疊從最低級到最高級也提高約 28 到 38 個百分點，兩者都有明顯影響，和推薦公式的方向一致。不過大多數互動落在技能重疊 25\% 以下，代表職缺要求的技能通常比使用者填的多。若是真實資料，可以用這份結果調整兩項的權重，例如用邏輯斯迴歸估計各自的效果。
+
+\heading{A4：每週活躍人數與轉換（MongoDB）}
+以台北時間的 ISO 週彙總行為事件，計算每週有操作的登入使用者數、查看、收藏與官方網址點擊次數，再換算成每 100 次查看帶來幾次收藏與點擊，作為「推薦是否越來越準」與安排招募季資源的參考。
+\begin{lstlisting}[language={}]
+db.events.aggregate([
+ {$match: {"properties.environment": "local",
+           timestamp: {$gte: ISODate("2026-08-31T16:00:00Z")}}},
+ {$group: {_id: {$isoWeek: {date: "$timestamp", timezone: "Asia/Taipei"}},
+   start: {$min: "$timestamp"}, users: {$addToSet: "$person_id"},
+   views: {$sum: {$cond: [{$eq: ["$event", "job_viewed"]}, 1, 0]}},
+   saves: {$sum: {$cond: [{$eq: ["$event", "job_saved"]}, 1, 0]}},
+   opens: {$sum: {$cond: [{$eq: ["$event", "job_source_opened"]}, 1, 0]}}}},
+ {$project: {start: 1, views: 1, saves: 1, opens: 1,
+   active_users: {$size: {$setDifference: ["$users", [null]]}}}},
+ {$sort: {start: 1}}
+], {allowDiskUse: true});
+\end{lstlisting}
+每週活躍人數從開學第一週的 150 人，成長到 11/30 那週的 2,252 人；10/12 那週（實習招募季）查看次數 28,869 次，是前一個月的三倍。每 100 次查看帶來的收藏從 13.6 次提高到 30.1 次，官方網址點擊從 7.4 次提高到 17.4 次。若是真實資料，業務經營者可以在招募季前加開爬蟲來源與推播，並持續追蹤轉換率是否因推薦調整而改善。
+
+\heading{A5：未被滿足的搜尋需求（MongoDB + PostgreSQL）}
+先在 MongoDB 統計最近 30 天被搜尋最多次的 15 個關鍵字，再到 PostgreSQL 查詢每個關鍵字目前有幾筆刊登中職缺，最後依「每筆職缺對應的搜尋次數」排序。比值高代表很多人在找，但平台上的職缺很少。
+\begin{lstlisting}[language={}]
+db.events.aggregate([
+ {$match: {event: "job_search", "properties.keyword": {$nin: [null, ""]},
+           timestamp: {$gte: ISODate("2026-11-10T16:00:00Z")}}},
+ {$group: {_id: "$properties.keyword", searches: {$sum: 1},
+           users: {$addToSet: "$person_id"}}},
+ {$project: {searches: 1, users: {$size: {$setDifference: ["$users", [null]]}}}},
+ {$sort: {searches: -1}}, {$limit: 15}]);
+\end{lstlisting}
 \begin{lstlisting}
-SELECT s.skill_name,count(DISTINCT j.job_id) AS jobs
-FROM skill s JOIN job_skill js USING(skill_id) JOIN job j USING(job_id)
-WHERE j.status='active' GROUP BY s.skill_id
-ORDER BY jobs DESC LIMIT 10;
+SELECT count(*) AS jobs,count(DISTINCT j.company_id) AS companies
+FROM job j JOIN company c USING(company_id)
+WHERE j.status='active' AND (j.title ILIKE :kw OR c.company_name ILIKE :kw);
 \end{lstlisting}
-\heading{A4：已下架工作影響多少收藏}
-依公司統計下架與仍保留的收藏。查詢結果中 Deloitte 有 34 筆下架工作、12 筆收藏，Google 有 241 筆、9 筆收藏，所以收藏頁會顯示職缺目前的狀態，讓使用者知道工作已經關閉。
-\begin{lstlisting}
-SELECT c.company_name,count(DISTINCT j.job_id) AS jobs,
-count(p.user_id) AS saves FROM company c JOIN job j USING(company_id)
-LEFT JOIN job_preference p ON p.job_id=j.job_id AND p.state='saved'
-WHERE j.status='inactive' GROUP BY c.company_id ORDER BY saves DESC;
-\end{lstlisting}
+最需要關注的是「Frontend」：最近 30 天有 954 位使用者搜尋了 2,556 次，但只有 2 筆刊登中職缺；「Backend」與「Machine Learning」也只有 3 筆與 5 筆。另外「資料分析」被搜尋 3,413 次卻只找到 2 筆，原因是官網職稱大多是英文，例如「Data Analyst」就有 11 筆。因此業務經營者可以優先新增前端與機器學習職缺較多的公司來源，搜尋功能也應該加入中英同義詞，讓「資料分析」也能找到「Data Analyst」。

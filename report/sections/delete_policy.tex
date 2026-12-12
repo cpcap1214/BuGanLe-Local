@@ -1,0 +1,8 @@
+\subsubsection{刪除策略：status 欄位與 referential triggers}\label{sec:delete}
+如果把所有外部鍵都設成 ON DELETE CASCADE，刪除資料時又真的執行 DELETE，那麼只要誤刪一家公司，它的職缺與所有人的收藏都會一起消失。因此我們依資料的性質分成以下幾類：
+\begin{itemize}
+\item \textbf{職缺}：以 status 表示是否下架。官網職缺只會被改成 inactive，原本的資料列與收藏關係都保留，使用者仍能在收藏頁看到「已下架」。只有 Admin 手動建立的職缺可以真的刪除，用來修正誤建的資料，這時它的地點、技能、職務與收藏關係會一起刪除。
+\item \textbf{公司、技能與職務分類}：參考它們的外部鍵都是 ON DELETE RESTRICT。只要還有職缺或使用者設定參考它們，資料庫就拒絕刪除，即使有人直接在資料庫下 DELETE，也不會連帶刪除大量資料。
+\item \textbf{收藏、隱藏與追蹤}：這三種關係只記錄「目前的狀態」，沒有資料就代表未設定，所以取消收藏、取消隱藏與取消追蹤都是 DELETE。每次操作的歷程另外保存在 MongoDB，不需要在關聯表中保留已取消的紀錄。取消時會加上 state 條件，避免刪掉另一個畫面剛改成的狀態（見第~\ref{sec:concurrency} 節）。
+\item \textbf{帳號}：刪除帳號是真的執行 DELETE，權限、職涯資料（以及其下的技能、目標職務與城市）、收藏、追蹤與 session 都會 CASCADE 刪除。這是刻意的設計：求職偏好屬於個人隱私，使用者刪除帳號就代表不希望平台繼續保留這些紀錄，而且其他人的資料都不依賴它們。\rel{event\_outbox.actor\_id} 設為 SET NULL，MongoDB 的行為事件則保留作整體統計，但不會再對應到任何現存帳號。內建的展示帳號不能刪除。
+\end{itemize}

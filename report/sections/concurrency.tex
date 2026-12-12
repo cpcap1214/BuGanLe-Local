@@ -1,30 +1,46 @@
-\subsection{交易管理與併行控制}
-\heading{個人資料的版本檢查}
-使用者可能同時開兩個畫面，所以職涯資料會用 revision 記錄版本。先保存的畫面把版本加一，另一個畫面送出舊版本時，就會收到 409 並重新讀取。版本檢查、主資料與技能、職務、城市都在同一個 transaction 更新，有任何一項失敗就一起回滾。
-\begin{lstlisting}
-BEGIN;
-UPDATE career_profile
-SET current_title=:title,revision=revision+1,updated_at=clock_timestamp()
-WHERE user_id=:uid AND revision=:read_revision RETURNING revision;
--- Backend: zero rows => ROLLBACK and HTTP 409.
-DELETE FROM user_skill WHERE user_id=:uid;
-INSERT INTO user_skill(user_id,skill_id)
-SELECT :uid,unnest(:skill_ids::text[]);
-COMMIT;
+\subsection{交易管理}\label{sec:transaction}
+後端使用 psycopg 的連線池連到 PostgreSQL。每個請求以 \texttt{with pool.connection() as c:} 借用一條自己的連線，區塊內的所有 SQL 屬於同一個交易：區塊正常結束時 COMMIT，發生任何例外時 ROLLBACK，最後把連線還回連線池。因為每個請求使用不同的連線，某個使用者 ROLLBACK 時不會撤回其他人尚未 COMMIT 的操作。
+\begin{lstlisting}[language=Python]
+with pool.connection() as c:     # 借用自己的連線，開始交易
+    c.execute(...)               # 區塊內所有 SQL 屬於同一個交易
+    emit(c, 'job_hidden', uid, job_id=job_id)  # 行為事件寫入 outbox
+# 正常離開區塊：COMMIT；發生例外：ROLLBACK
 \end{lstlisting}
-求職文件用 updated\_at 檢查，履歷與經歷用 revision。實測兩個 client 同時修改同一版本，分別得到 200 與 409。送入不存在的技能時，主資料版本也一起回滾。
+系統中需要交易管理的地方包括：
+\begin{itemize}
+\item \textbf{註冊}：新增 USER\_ACCOUNT、USER\_ROLE 與 CAREER\_PROFILE 三筆資料。若其中一筆失敗，其他也會撤回，不會出現沒有權限或沒有職涯資料的帳號。
+\item \textbf{更新職涯資料}（U4）：版本檢查、主資料與三張子表的替換在同一個交易。若送入不存在的技能代號，外部鍵檢查失敗，主資料的版本也一起回滾，不會只更新一半。
+\item \textbf{收藏與隱藏}（U3）：讀取舊狀態、寫入新狀態與寫入事件必須一起成功，才能保證每一筆狀態改變都恰好有一筆行為事件。
+\item \textbf{初始匯入}：首次啟動時，所有職缺、分類與關係都在同一個交易中以 COPY 匯入，並先取得 advisory lock。匯入中斷就整批回滾，下次啟動重新匯入，不會留下只有一半的職缺資料。
+\end{itemize}
 
-\heading{收藏與隱藏的舊操作保護}
-同一帳號對同一職缺的操作，用 advisory lock 依序處理，再以複合 PK 和 UPSERT 保存狀態。取消收藏加上 state='saved'，另一個畫面已改成 hidden 的資料就會保留。
-\begin{lstlisting}
-DELETE FROM job_preference
-WHERE user_id=:uid AND job_id=:job_id AND state='saved';
-\end{lstlisting}
-
-\heading{跨資料庫的事件傳送}
-偏好更新與 event\_outbox 在同一個 PostgreSQL transaction 寫入，worker 再分批送 MongoDB，成功後標記 delivered\_at。MongoDB 以 event\_id 做 unique upsert，即使送達後標記失敗，再次傳送也只會保存同一筆事件。
+\heading{跨資料庫的行為事件：outbox}
+PostgreSQL 和 MongoDB 無法共用同一個交易。如果先寫 PostgreSQL 再直接寫 MongoDB，兩者之間發生錯誤就會出現「有收藏但沒有事件」或「有事件但收藏被回滾」。因此業務操作只把事件寫進同一個 PostgreSQL 交易中的 event\_outbox；背景 worker 再分批取出尚未送達的事件寫入 MongoDB，成功後標記 delivered\_at。
 \begin{lstlisting}
 SELECT * FROM event_outbox WHERE delivered_at IS NULL
 ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED;
 \end{lstlisting}
-爬蟲對同一來源取得 transaction advisory lock，完整同步後才標示下架。履歷背景任務保存版本 snapshot，並用 lease 與 heartbeat 記錄執行狀態。建立帳號時一起新增權限與職涯資料。個人子表採 CASCADE，公司與分類則用 RESTRICT 保留職缺參照。
+MongoDB 以 event\_id 做 unique upsert，即使寫入 MongoDB 後、標記 delivered\_at 前發生錯誤，下次重送也只會保存同一筆事件。MongoDB 暫時無法連線時，事件會留在 outbox，使用者的操作不受影響。若後端開了多個程序，SKIP LOCKED 也讓各個 worker 跳過別人已經鎖住的事件，同一筆事件不會被同時處理。
+
+\subsection{併行控制}\label{sec:concurrency}
+依照規範，系統必須讓多個前端同時連到同一個後端。當多個畫面同時修改同一份資料時，就需要併行控制。我們找出以下需要處理的情境。
+
+\heading{情境一：兩個畫面同時修改職涯資料}
+使用者在電腦與另一個分頁同時打開偏好設定，兩邊都讀到 revision 5。如果沒有併行控制，後送出的畫面會用舊內容覆蓋先送出的修改，這是典型的 lost update。偏好表單可能停留好幾分鐘，若用 SELECT ... FOR UPDATE 從讀取一路鎖到送出，會長時間佔住資料列，因此這裡採用樂觀式併行控制：UPDATE 的條件帶上讀取時的 revision（U4），執行順序如表~\ref{tab:timeline}。
+\begin{table}[H]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabular}{@{}cll@{}}\toprule
+時間 & 畫面 A 的交易 & 畫面 B 的交易\\\midrule
+1 & 讀取職涯資料，revision=5 & 讀取職涯資料，revision=5\\
+2 & UPDATE ... WHERE revision=5，更新 1 列 & \\
+3 & 替換技能、職務、城市，COMMIT（revision=6） & \\
+4 & & UPDATE ... WHERE revision=5，更新 0 列\\
+5 & & ROLLBACK，回傳 409「請重新載入後再修改」\\\bottomrule
+\end{tabular}\caption{兩個畫面同時修改職涯資料時的執行順序}\label{tab:timeline}
+\end{table}
+即使兩個 UPDATE 真的在同一瞬間執行，PostgreSQL 也會讓後到的 UPDATE 等待前一個交易結束，再重新檢查 WHERE 條件，所以兩者不可能都成功。兩位 Admin 同時修改同一筆職缺（U5）、履歷與經歷文件，也用同樣的版本檢查。原網站沿用的求職回答則是先以 FOR UPDATE 鎖住 career\_profile，再比對 updated\_at，因為它的交易很短。
+
+\heading{情境二：同一筆職缺的收藏與隱藏同時送出}
+使用者在兩個畫面對同一筆職缺分別按下「收藏」與「隱藏」，或在舊畫面按下「取消收藏」。兩個交易都會「先讀取舊狀態，再決定要寫入什麼、要不要記錄事件」，若同時執行，可能兩邊都以為狀態有改變而各寫一筆事件。因此 U3 先以 \texttt{pg\_advisory\_xact\_lock} 鎖住「這位使用者與這筆職缺」的組合：鎖的範圍只有一組，不影響其他使用者或其他職缺，而且交易結束時一定會自動釋放。寫入則靠複合主鍵加上 UPSERT，保證同一組最多只有一列。取消收藏的 DELETE 加上 state='saved'，所以舊畫面不會刪掉另一個畫面剛改成的 hidden。
+
+\heading{驗證}
+\texttt{tests/api\_test.py} 用兩個執行緒在同一瞬間送出相同 revision 的職涯資料修改，結果固定是一個 HTTP 200、一個 HTTP 409；送入不存在的技能時，主資料的版本也確實沒有改變。展示時，我們用兩個瀏覽器分別登入 student 與 student2（或同一帳號開兩個視窗），示範資料同步與版本衝突的提示。
