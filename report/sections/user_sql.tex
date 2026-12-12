@@ -3,7 +3,7 @@
 
 \subsubsection{給 User 的功能}
 \heading{U1：搜尋職缺}
-依關鍵字比對職稱與公司名稱，只顯示 active，依收錄時間與 job\_id 排序，每頁 24 筆。排序欄位對應部分索引 job\_active\_seen\_idx（第~\ref{sec:performance} 節）。
+依關鍵字比對職稱與公司名稱，只顯示 active，依收錄時間與 job\_id 排序，每頁 24 筆。排序欄位對應部分索引 job\_active\_seen\_idx（第~\ref{sec:performance} 節）。有輸入關鍵字時，同一個交易還會把關鍵字與結果數寫進 outbox 的 job\_search 事件，供 A5 分析使用。
 \begin{lstlisting}
 SELECT j.job_id,c.company_name,j.title,j.job_type,j.work_mode
 FROM job j JOIN company c USING(company_id)
@@ -12,10 +12,10 @@ WHERE j.status='active'
 ORDER BY j.first_seen_at DESC,j.job_id LIMIT 24 OFFSET :offset;
 \end{lstlisting}
 \heading{U2：查看收藏清單}
-收藏頁不限制職缺狀態，已下架的職缺仍會出現並標示 inactive。
+收藏頁不限制職缺狀態，已下架的職缺仍會出現並標示 inactive，排序與 U1 相同。
 \begin{lstlisting}
-SELECT j.job_id,j.title,j.status FROM job_preference p JOIN job j USING(job_id)
-WHERE p.user_id=:uid AND p.state='saved' ORDER BY p.updated_at DESC,j.job_id;
+SELECT j.job_id,j.title,j.status FROM job j JOIN job_preference p USING(job_id)
+WHERE p.user_id=:uid AND p.state='saved' ORDER BY j.first_seen_at DESC,j.job_id LIMIT 24;
 \end{lstlisting}
 \heading{U3：收藏或隱藏職缺}
 假設情境為「使用者以『地點不符』隱藏一筆職缺」。後端在同一個交易中先取得「這位使用者與這筆職缺」的 advisory lock（原因見第~\ref{sec:concurrency} 節），讀取舊狀態，再以複合主鍵 UPSERT，最後把行為事件寫進 outbox。狀態沒有改變時不寫事件。

@@ -8,14 +8,19 @@ CREATE TABLE IF NOT EXISTS user_role (
  user_id uuid REFERENCES user_account ON DELETE CASCADE,role text CHECK(role IN ('User','Admin')),PRIMARY KEY(user_id,role));
 CREATE TABLE IF NOT EXISTS career_profile (
  user_id uuid PRIMARY KEY REFERENCES user_account ON DELETE CASCADE,current_title text NOT NULL DEFAULT '',
- experience_range text NOT NULL DEFAULT 'none',preferred_work_mode text NOT NULL DEFAULT 'any'
+ experience_range text NOT NULL DEFAULT 'none'
+ CHECK(experience_range IN ('none','less_than_one','one_to_two','three_to_five','six_to_ten','more_than_ten')),
+ preferred_work_mode text NOT NULL DEFAULT 'any'
  CHECK(preferred_work_mode IN ('any','onsite','hybrid','remote')),revision integer NOT NULL DEFAULT 1,
  updated_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS company (company_id text PRIMARY KEY,company_name text NOT NULL);
 CREATE TABLE IF NOT EXISTS job (
  job_id text PRIMARY KEY,company_id text NOT NULL REFERENCES company ON DELETE RESTRICT,
  source_key text NOT NULL,source_job_id text NOT NULL,title text NOT NULL,description text NOT NULL,
- apply_url text NOT NULL,job_type text NOT NULL,work_mode text NOT NULL,experience_level text NOT NULL,
+ apply_url text NOT NULL,
+ job_type text NOT NULL CHECK(job_type IN ('regular','internship','other','unknown')),
+ work_mode text NOT NULL CHECK(work_mode IN ('onsite','hybrid','remote','unknown')),
+ experience_level text NOT NULL CHECK(experience_level IN ('intern_apprentice','early','mid','advanced','unknown')),
  status text NOT NULL CHECK(status IN ('active','inactive')),posted_at timestamptz,
  first_seen_at timestamptz NOT NULL,last_seen_at timestamptz NOT NULL,
  revision integer NOT NULL DEFAULT 1,UNIQUE(source_key,source_job_id));
@@ -66,3 +71,14 @@ CREATE TABLE IF NOT EXISTS agent_waitlist(email text PRIMARY KEY,created_at time
 
 ALTER TABLE web_evidence ALTER COLUMN body SET DEFAULT '{"entries":[],"confirmations":[]}'::jsonb;
 UPDATE web_evidence SET body=body || '{"confirmations":[]}'::jsonb WHERE NOT body ? 'confirmations';
+
+-- 舊版資料庫建立時沒有下列 CHECK；每次啟動補上一次，已存在時略過。名稱與 CREATE TABLE 內自動產生的相同。
+DO $$ BEGIN ALTER TABLE job ADD CONSTRAINT job_job_type_check CHECK(job_type IN ('regular','internship','other','unknown'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE job ADD CONSTRAINT job_work_mode_check CHECK(work_mode IN ('onsite','hybrid','remote','unknown'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE job ADD CONSTRAINT job_experience_level_check CHECK(experience_level IN ('intern_apprentice','early','mid','advanced','unknown'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN ALTER TABLE career_profile ADD CONSTRAINT career_profile_experience_range_check
+ CHECK(experience_range IN ('none','less_than_one','one_to_two','three_to_five','six_to_ten','more_than_ten'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;

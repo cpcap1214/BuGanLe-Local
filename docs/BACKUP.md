@@ -1,5 +1,7 @@
 # 備份與還原
 
+課程繳交用的資料庫備份是 `database/buganle_postgres.dump`，內容與還原方式見 [README](../README.md#資料庫備份檔課程繳交)。以下的 `./backup.sh` 用於保存自己操作產生的本機資料。
+
 `./backup.sh` 暫停本機 app，備份 PostgreSQL、MongoDB 及履歷資料卷，再重新啟動 app 並等待健康檢查。備份位置是 `backups/日期時間/`。
 
 | 檔案 | 內容 |
@@ -9,7 +11,7 @@
 | resume-data.tar.gz | 原履歷服務 SQLite、額度與工作成果 |
 | data-manifest.json | 真實資料來源摘要 |
 
-備份包含本機私人資料，不隨課程原始碼壓縮檔交付。`.env` 也不打包；請自行妥善保存 AI 設定。
+這種備份可能包含自己輸入的私人資料（履歷、AI 設定以外的帳號資料），所以放在 `backups/`，不會進入版本控制。`.env` 也不打包；請自行妥善保存 AI 設定。
 
 ## 還原
 

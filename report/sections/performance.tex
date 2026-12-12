@@ -1,25 +1,25 @@
 \FloatBarrier
 \subsection{SQL 指令效能優化與索引建立分析}\label{sec:performance}
 \heading{索引配置與查詢方式}
-使用者搜尋職缺時，會依公司、類型或地點篩選，也會反過來查哪些工作需要某項技能。因此索引要配合 WHERE、JOIN 與 ORDER BY 的欄位順序，讓資料庫直接找到需要的資料。表~\ref{tab:indexes} 列出主鍵與 Unique 限制以外的索引。
-\begin{table}[!hb]\centering\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}X@{}}\toprule
-索引 & 欄位與條件 & 用途\\\midrule
-\texttt{job\_\allowbreak{}active\_\allowbreak{}seen\_\allowbreak{}idx} & JOB(first\_seen\_at DESC, job\_id)，僅 active & 全部職缺依收錄時間排序\\
-\texttt{job\_\allowbreak{}active\_\allowbreak{}company\_\allowbreak{}seen\_\allowbreak{}idx} & JOB(company\_id, first\_seen\_at DESC, job\_id)，僅 active & 指定公司後依時間排序\\
-\texttt{job\_\allowbreak{}active\_\allowbreak{}type\_\allowbreak{}seen\_\allowbreak{}idx} & JOB(job\_type, first\_seen\_at DESC, job\_id)，僅 active & 指定工作類型後依時間排序\\
-\texttt{job\_\allowbreak{}company\_\allowbreak{}status\_\allowbreak{}idx} & JOB(company\_id, status) & 依公司與刊登狀態查詢\\
-\texttt{job\_\allowbreak{}location\_\allowbreak{}city\_\allowbreak{}idx} & JOB\_LOCATION(city\_name, job\_id) & 依地點找職缺\\
-\texttt{job\_\allowbreak{}skill\_\allowbreak{}reverse\_\allowbreak{}idx} & JOB\_SKILL(skill\_id, job\_id) & 依技能找職缺\\
-\texttt{job\_\allowbreak{}role\_\allowbreak{}reverse\_\allowbreak{}idx} & JOB\_ROLE(occupation\_id, job\_id) & 依目標職務找職缺\\
-\texttt{preference\_\allowbreak{}user\_\allowbreak{}state\_\allowbreak{}idx} & JOB\_PREFERENCE(user\_id, state, updated\_at DESC) & 收藏與隱藏清單\\
-\texttt{event\_\allowbreak{}pending\_\allowbreak{}idx} & EVENT\_OUTBOX(created\_at)，僅 delivered\_at IS NULL & 依時間取待傳送事件\\
-\bottomrule\end{tabularx}\caption{主鍵與 Unique 限制以外的索引}\label{tab:indexes}
-\end{table}
-索引欄位的順序配合查詢條件：單一公司的列表先固定 company\_id，再依 first\_seen\_at 與 job\_id 排序，所以公司代號放在最前面；全部職缺列表沒有固定公司，就另外用以時間開頭的索引。職缺列表只顯示 active，所以三個列表索引都是加上 WHERE status='active' 的部分索引，下架的職缺仍留在 JOB，但會移出這些索引；event\_pending\_idx 也只保存尚未送達的事件。主鍵本身也是唯一索引，例如 JOB\_SKILL 的 (job\_id, skill\_id) 適合依職缺讀取技能，反向索引 (skill\_id, job\_id) 則配合從技能找職缺。以下比較整批推薦查詢的索引效果、A3 分析的 SQL 改寫，並檢查收藏清單的索引是否真的需要。
+使用者搜尋職缺時，會依公司、類型或地點篩選，也會反過來查哪些工作需要某項技能。因此索引要配合 WHERE、JOIN 與 ORDER BY 的欄位順序，讓資料庫直接找到需要的資料。以下是主鍵與 Unique 限制以外的索引，建立語法取自 \path{app/schema.sql}（實際以 IF NOT EXISTS 建立）。
+\begin{lstlisting}
+-- 職缺列表：部分索引只收 active，下架後自動移出
+CREATE INDEX job_active_seen_idx ON job(first_seen_at DESC,job_id) WHERE status='active';
+CREATE INDEX job_active_company_seen_idx ON job(company_id,first_seen_at DESC,job_id)
+  WHERE status='active';
+CREATE INDEX job_active_type_seen_idx ON job(job_type,first_seen_at DESC,job_id)
+  WHERE status='active';
+CREATE INDEX job_company_status_idx ON job(company_id,status);
+-- 依地點、技能、職務反查職缺（主鍵是以 job_id 開頭的另一個方向）
+CREATE INDEX job_location_city_idx ON job_location(city_name,job_id);
+CREATE INDEX job_skill_reverse_idx ON job_skill(skill_id,job_id);
+CREATE INDEX job_role_reverse_idx ON job_role(occupation_id,job_id);
+-- 收藏與隱藏清單、尚未送到 MongoDB 的事件
+CREATE INDEX preference_user_state_idx ON job_preference(user_id,state,updated_at DESC);
+CREATE INDEX event_pending_idx ON event_outbox(created_at) WHERE delivered_at IS NULL;
+\end{lstlisting}
+索引欄位的順序配合查詢條件：單一公司的列表先固定 company\_id，再依 first\_seen\_at 與 job\_id 排序，所以公司代號放在最前面；全部職缺列表沒有固定公司，就另外用以時間開頭的索引。職缺列表只顯示 active，所以三個列表索引都是加上 WHERE status='active' 的部分索引，下架的職缺仍留在 JOB，但會移出這些索引；event\_pending\_idx 也只保存尚未送達的事件。主鍵本身也是唯一索引，例如 JOB\_SKILL 的 (job\_id, skill\_id) 適合依職缺讀取技能，反向索引 (skill\_id, job\_id) 則配合從技能找職缺。以下比較整批推薦查詢的索引效果、A3 分析的 SQL 改寫，並檢查收藏清單的索引是否真的需要。使用 Apple M4 Pro、Docker 2 vCPU、PostgreSQL 18.7。每組固定資料、參數與輸出條件，暖機後各跑五次 EXPLAIN (ANALYZE,BUFFERS)，取 Execution Time 中位數，並比對結果與排序。索引實驗使用真實資料的 TEMP 副本，查詢改寫則保留相同索引配置。
 
-\heading{測試環境與比較方式}
-使用 Apple M4 Pro、Docker 2 vCPU、PostgreSQL 18.7。每組固定資料、參數與輸出條件，暖機後各跑五次 EXPLAIN (ANALYZE,BUFFERS)，取 Execution Time 中位數，並比對結果與排序。索引實驗使用真實資料的 TEMP 副本，查詢改寫則保留相同索引配置。
 \Needspace{6\baselineskip}
 \heading{使用者查詢所有推薦職缺}
 這邊以使用者會 Python、SQL，目標是軟體職務作為條件，對全部 4,965 筆有效職缺計算技能符合比例與職務加分，再列出所有符合的職缺。查詢會用到 31,955 筆技能關係與 5,370 筆職務關係，不限定單一公司，也不限制回傳二十筆。
@@ -50,10 +50,10 @@ ORDER BY score DESC,job_id;
 這次共找出 1,933 筆符合的職缺，前後的職缺、特徵、分數與順序都相同。中位數從 52,753.600 ms 降到 241.726 ms，大約快 218.2 倍。技能符合比例最高 60 分，目標職務符合再加 30 分。
 
 \heading{從執行計畫看差異}
-未建索引時，兩個技能計數都各對 4,965 筆職缺執行一次 Seq Scan，每次都檢查 31,955 筆關係，合計約 3.17 億次資料列檢查。建立後改用技能複合索引做 Index Only Scan，直接找到該職缺的關係（仍有少量 Heap Fetches 回表確認）；職務條件則由 PostgreSQL 掃描職務表一次並建立查找集合。最後仍須計算分數並排序，主要的改善來自不再反覆掃描技能關係。
+未建索引時，兩個技能計數各對 4,965 筆職缺執行一次 Seq Scan，每次檢查 31,955 筆關係，合計約 3.17 億次資料列檢查。建立後改用技能複合索引做 Index Only Scan，直接找到該職缺的關係；職務條件則掃描職務表一次並建立查找集合。主要的改善來自不再反覆掃描技能關係。
 
 \heading{改寫 A3「推薦公式驗證」：相關子查詢改為先彙總再 JOIN}
-A3 要替 job\_preference 的每一筆紀錄計算職務是否符合、技能符合數與職缺的技能總數。最初的寫法在 SELECT 中放三個相關子查詢（EXISTS 檢查職務、兩個 count 計算技能），替每一筆紀錄各查一次。雖然每個子查詢都能用主鍵做 Index Only Scan（每次約 0.002 毫秒），但執行計畫顯示它們各被執行了 153,690 次，合計約 46 萬次索引查找。改寫後（程式碼見 \texttt{analysis.sql}）先把三種資訊各自彙總成一張中間結果：JOB\_SKILL 只掃描一次、彙總成 4,499 筆職缺的技能總數；收藏紀錄與 JOB\_SKILL、USER\_SKILL 以 Hash Join 一次算出 91,672 組「使用者—職缺」的技能符合數；職務符合也以 Hash Join 一次找出。最後再用三個 LEFT JOIN 接回 job\_preference，沒有對應資料的以 coalesce 補 0。
+A3 要替 job\_preference 的每一筆紀錄計算職務是否符合、技能符合數與職缺的技能總數。最初的寫法在 SELECT 中放三個相關子查詢（EXISTS 檢查職務、兩個 count 計算技能），替每一筆紀錄各查一次。雖然每個子查詢都能用主鍵做 Index Only Scan（每次約 0.002 毫秒），但執行計畫顯示它們各被執行了 1,559,881 次，合計約 468 萬次索引查找。改寫後（程式碼見 \texttt{analysis.sql}）先把三種資訊各自彙總成一張中間結果：JOB\_SKILL 只掃描一次、彙總成 4,499 筆職缺的技能總數；收藏紀錄與 JOB\_SKILL、USER\_SKILL 以 Hash Join 一次算出 930,877 組「使用者—職缺」的技能符合數；職務符合也以 Hash Join 一次找出，PostgreSQL 還會把這兩段自動平行執行。最後再用三個 LEFT JOIN 接回 job\_preference，沒有對應資料的以 coalesce 補 0。
 \begin{lstlisting}
 WITH required AS (SELECT job_id,count(*) AS n FROM job_skill GROUP BY job_id),
 matched AS (SELECT p.user_id,p.job_id,count(*) AS n
@@ -72,11 +72,11 @@ LEFT JOIN matched m USING(user_id,job_id) LEFT JOIN role_hit r USING(user_id,job
 \begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
 \begin{tabular}{@{}lrrrrrr@{}}\toprule
 寫法（ms） & 第1次 & 第2次 & 第3次 & 第4次 & 第5次 & 中位數\\\midrule
-相關子查詢 & 1,157.2 & 1,240.8 & 1,335.3 & 1,141.8 & 1,155.1 & 1,157.2\\
-先彙總再 JOIN & 259.1 & 253.2 & 278.7 & 258.1 & 261.1 & 259.1\\\bottomrule
-\end{tabular}\caption{A3 在 153,690 筆收藏紀錄上的兩種寫法}
+相關子查詢 & 11,645.0 & 11,655.0 & 11,556.6 & 11,594.5 & 11,772.4 & 11,645.0\\
+先彙總再 JOIN & 2,807.8 & 2,779.2 & 2,606.2 & 2,509.8 & 2,604.7 & 2,606.2\\\bottomrule
+\end{tabular}\caption{A3 在 1,559,881 筆收藏紀錄上的兩種寫法}
 \end{table}
-兩種寫法的八組結果完全相同，中位數從 1,157.2 ms 降到 259.1 ms，大約快 4.5 倍。這個例子說明索引並不能解決所有問題：每次查找已經很快，但「查找的次數」才是瓶頸，先檢查查詢是否讓資料庫重複做大量相同的工作，常常比加索引更有效。
+兩種寫法的八組結果完全相同，中位數從 11,645.0 ms 降到 2,606.2 ms，大約快 4.5 倍。（5,000 位使用者、15 萬筆時為 1,157 與 259 ms，倍數相同。）這個例子說明索引並不能解決所有問題：每次查找已經很快，但「查找的次數」才是瓶頸，先檢查查詢是否讓資料庫重複做大量相同的工作，常常比加索引更有效。
 
 \heading{收藏清單的索引真的需要嗎？}
-我們原本為 U2 建立了 preference\_user\_state\_idx (user\_id, state, updated\_at DESC)。在 job\_preference 的 TEMP 副本上，以收藏數位於第 90 百分位的使用者（46 筆收藏）比較，只有主鍵時中位數 0.068 ms，加上索引後 0.07 ms，幾乎沒有差別。原因是主鍵 (user\_id, job\_id) 本身就以 user\_id 開頭，已經能直接找到這位使用者的幾十筆資料，兩種計畫最後也都還要排序。以目前每人平均約 36 筆互動的規模，這個索引反而只增加寫入成本；等到單一使用者的資料成長到需要分頁時，它才會有幫助。
+preference\_user\_state\_idx (user\_id, state, updated\_at DESC) 原本是為了「依收藏時間列出某位使用者的收藏」設計的。我們在 job\_preference 的 TEMP 副本上，以收藏數位於第 90 百分位的使用者（45 筆收藏）執行這個查詢：只有主鍵時中位數 0.069 ms，加上索引後也是 0.069 ms。雖然整張表有 156 萬筆，兩者仍然沒有差別。原因是主鍵 (user\_id, job\_id) 本身就以 user\_id 開頭，已經能直接找到這位使用者的幾十筆資料，而且收藏頁最後是依職缺收錄時間排序（U2），updated\_at 的順序用不上。以目前每人平均約 31 筆互動的規模，這個索引只增加寫入成本；等到單一使用者的資料多到需要依收藏時間分頁時，它才會有幫助。

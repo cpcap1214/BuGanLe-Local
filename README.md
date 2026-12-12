@@ -86,13 +86,13 @@ Google／Apple 的正式 OAuth 與 App Store 付款需要外部服務設定。�
 
 ## 生成使用者資料（報告第 3.1 節）
 
-求職者的帳號、偏好與行為無法取得真實資料，報告使用的 5,000 位使用者、153,690 筆收藏或隱藏、8,089 筆公司追蹤與約 74 萬筆 MongoDB 事件，由下列腳本以固定亂數種子生成。服務啟動後在專案根目錄執行（約 30 秒）：
+求職者的帳號、偏好與行為無法取得真實資料，報告使用的 50,000 位使用者、1,559,881 筆收藏或隱藏、80,870 筆公司追蹤與約 756 萬筆 MongoDB 事件，由下列腳本以固定亂數種子生成。服務啟動後在專案根目錄執行（約 6 分鐘，MongoDB 約占 700 MB）：
 
 ```sh
 ./scripts/compose.sh exec -T app python - < scripts/generate_synthetic_data.py
 ```
 
-生成的帳號以 `synth_` 開頭、密碼不公開，無法登入；事件帶有 `properties.synthetic` 標記。重跑會先刪除上一輪的生成資料再重建，不影響職缺與展示帳號。可用 `--users`、`--seed`、`--mean-interactions` 調整規模，例如在 `python -` 後加上 `--users 2000`。生成規則見報告第 3.1 節，輸出摘要保存於 `report/evidence/synthetic-data.json`。
+生成的帳號以 `synth_` 開頭、密碼不公開，無法登入；事件帶有 `properties.synthetic` 標記。重跑會先刪除上一輪的生成資料再重建，不影響職缺與展示帳號。可用 `--users`、`--seed`、`--mean-interactions` 調整規模，例如在 `python -` 後加上 `--users 5000` 可以在 30 秒內生成較小的資料。生成規則見報告第 3.1 節，輸出摘要保存於 `report/evidence/synthetic-data.json`。
 
 ## 架構
 
@@ -104,6 +104,20 @@ Google／Apple 的正式 OAuth 與 App Store 付款需要外部服務設定。�
 - 推薦沿用原專案評分、求職條件、回饋與多樣性函式，候選資料使用本機快照，無雲端向量檢索，因此排名不保證與正式站相同。
 
 修改前端後執行 `./scripts/build-frontend.sh`，再執行 `./start.sh`。前端開發需要 Node.js 22.13 以上。原產品資料夾與部署均獨立保留。
+
+## 資料庫備份檔（課程繳交）
+
+[`database/buganle_postgres.dump`](database/buganle_postgres.dump)（35 MB，`pg_dump -Fc` 格式）是報告使用的完整 PostgreSQL 資料：99 家公司的 4,965 筆真實職缺與分類，以及 50,000 位生成使用者的職涯資料、1,559,881 筆收藏或隱藏與 80,870 筆追蹤，包含全部資料表、限制與索引。除了 3 個展示帳號，沒有任何真實使用者的資料；登入 session 不在備份內。
+
+服務啟動後，在專案根目錄依序執行，就會以備份取代目前的 PostgreSQL 資料：
+
+```sh
+docker compose stop app
+docker compose exec -T postgres pg_restore -U buganle -d buganle --clean --if-exists --no-owner < database/buganle_postgres.dump
+docker compose up -d --wait app
+```
+
+MongoDB 的 756 萬筆行為事件約 700 MB，超過 GitHub 的檔案上限，所以不放進備份。需要時執行上一節的生成腳本重建：它會同時重建 PostgreSQL 的生成使用者與 MongoDB 事件，兩邊互相對應，但筆數可能和報告有些微差異。SHA-256：`8e308d2a2afa549547be4d888417da612f1576b2a78c712ea8390f1200d0f886`。
 
 ## 停止、重新啟動與備份
 
@@ -121,7 +135,7 @@ docker compose logs --tail=100 app
 
 使用 Colima 腳本啟動時，以上 `docker compose` 改為 `./scripts/compose.sh`。也可以用 `./stop.sh` 停止服務。PostgreSQL、MongoDB 與履歷 SQLite 分別保存在 Docker volume，重新啟動會保留資料。`docker compose down -v` 會連同本機資料一起刪除，重建前請先備份。
 
-備份執行 `./backup.sh`，還原步驟見 [備份還原](docs/BACKUP.md)。
+自己的本機資料（含履歷 SQLite）可以執行 `./backup.sh` 備份，還原步驟見 [備份還原](docs/BACKUP.md)。
 
 ## 常見問題
 

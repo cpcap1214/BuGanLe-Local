@@ -81,7 +81,7 @@ REASONS = ['wrong_role', 'wrong_skills', 'wrong_location', 'wrong_seniority', 'w
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument('--users', type=int, default=5000)
+    p.add_argument('--users', type=int, default=50000)
     p.add_argument('--seed', type=int, default=115)
     p.add_argument('--mean-interactions', type=float, default=36.0,
                    help='average saved+hidden jobs per active user')

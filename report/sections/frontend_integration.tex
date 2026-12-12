@@ -42,6 +42,7 @@ arr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]},line width=.5pt}]
 \begin{tabularx}{\textwidth}{@{}l>{\ttfamily\raggedright\arraybackslash}p{6.6cm}X@{}}\toprule
 方法 & \textrm{路徑} & 說明\\\midrule
 POST & /api/register、/api/login、/api/logout & 註冊、登入、登出\\
+DELETE & /api/account & 刪除帳號（展示帳號除外）\\
 GET & /api/bootstrap & 公司、技能、職務與城市清單\\
 GET & /api/jobs?q=\&company=\&city=\&view=\&page= & 搜尋，以及推薦、收藏、隱藏、追蹤列表\\
 GET & /api/job/\{job\_id\} & 職缺詳細資訊\\
@@ -57,7 +58,7 @@ GET、POST & /api/admin/analytics、/api/admin/benchmark & Admin：營運統計�
 \subsection{NoSQL 資料庫}\label{sec:nosql}
 我們把使用者的行為紀錄存在 MongoDB 的 \texttt{events} collection。這類資料適合 NoSQL 資料庫的原因如下：
 \begin{itemize}
-\item 數量遠多於交易資料（目前約 74 萬筆，收藏與隱藏約 15 萬筆），而且只會新增、不會修改，不需要和收藏、職涯資料一起做交易管理。
+\item 數量遠多於交易資料（目前約 756 萬筆，收藏與隱藏約 156 萬筆），而且只會新增、不會修改，不需要和收藏、職涯資料一起做交易管理。
 \item 不同行為需要記錄的欄位不同：搜尋要記關鍵字與結果數，查看職缺要記職缺與公司，隱藏要記原因，登入則不需要職缺欄位。若存在關聯式資料庫中，要嘛每種行為開一張表，要嘛一張表有許多空值欄位；MongoDB 的文件可以各自只存需要的欄位，新增行為也不必修改 schema。
 \item 主要用途是依時間、事件種類與關鍵字彙總分析（第~\ref{sec:analysis} 節的 A4、A5），不會被使用者的功能即時查詢。
 \end{itemize}

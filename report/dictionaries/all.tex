@@ -23,14 +23,14 @@
 \toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
 \texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: USER\_ACCOUNT\newline(user\_id) & Not Null & \\
 \texttt{current\_\allowbreak{}title} & 目前職稱 & \texttt{text} &  & Not Null & \\
-\texttt{experience\_\allowbreak{}range} & 年資區間 & \texttt{text} &  & Not Null & \\
+\texttt{experience\_\allowbreak{}range} & 年資區間 & \texttt{text} &  & Not Null & 見說明\\
 \texttt{preferred\_\allowbreak{}work\_\allowbreak{}mode} & 偏好模式 & \texttt{text} &  & Not Null & 見說明\\
 \texttt{revision} & 修改版本 & \texttt{integer} &  & Not Null & \\
 \texttt{updated\_\allowbreak{}at} & 修改時間 & \texttt{timestamptz} &  & Not Null & \\
 \midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE}\\
 \bottomrule\end{tabularx}
 \caption{\texttt{CAREER\_\allowbreak{}PROFILE} 的欄位資訊}\label{tab:career_profile}
-\vspace{2pt}\begin{minipage}{\textwidth}預設空職稱、none 年資、any 模式及 revision=1。模式 CHECK 限 any、onsite、hybrid、remote。\end{minipage}
+\vspace{2pt}\begin{minipage}{\textwidth}預設空職稱、none 年資、any 模式及 revision=1。CHECK：模式限 any、onsite、hybrid、remote；年資限 none、less\_than\_one、one\_to\_two、three\_to\_five、six\_to\_ten、more\_than\_ten。\end{minipage}
 \end{table}
 \begin{table}[!htbp]\centering
 \fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
@@ -44,9 +44,9 @@
 \texttt{title} & 職缺名稱 & \texttt{text} &  & Not Null & \\
 \texttt{description} & 職缺說明 & \texttt{text} &  & Not Null & \\
 \texttt{apply\_\allowbreak{}url} & 應徵網址 & \texttt{text} &  & Not Null & \\
-\texttt{job\_\allowbreak{}type} & 職缺類型 & \texttt{text} &  & Not Null & \\
-\texttt{work\_\allowbreak{}mode} & 工作模式 & \texttt{text} &  & Not Null & \\
-\texttt{experience\_\allowbreak{}level} & 年資分類 & \texttt{text} &  & Not Null & \\
+\texttt{job\_\allowbreak{}type} & 職缺類型 & \texttt{text} &  & Not Null & 見說明\\
+\texttt{work\_\allowbreak{}mode} & 工作模式 & \texttt{text} &  & Not Null & 見說明\\
+\texttt{experience\_\allowbreak{}level} & 年資分類 & \texttt{text} &  & Not Null & 見說明\\
 \texttt{status} & 刊登狀態 & \texttt{text} &  & Not Null & active, inactive\\
 \texttt{posted\_\allowbreak{}at} & 刊登時間 & \texttt{timestamptz} &  & Nullable & \\
 \texttt{first\_\allowbreak{}seen\_\allowbreak{}at} & 首次收錄 & \texttt{timestamptz} &  & Not Null & \\
@@ -55,7 +55,7 @@
 \midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: company\_id RESTRICT}\\
 \bottomrule\end{tabularx}
 \caption{\texttt{JOB} 的欄位資訊}\label{tab:job}
-\vspace{2pt}\begin{minipage}{\textwidth}另有 Unique(source\_key, source\_job\_id)。status 限 active、inactive。類型與模式由 API 驗證，revision 預設 1。\end{minipage}
+\vspace{2pt}\begin{minipage}{\textwidth}另有 Unique(source\_key, source\_job\_id)。revision 預設 1。CHECK：status 限 active、inactive；job\_type 限 regular、internship、other、unknown；work\_mode 限 onsite、hybrid、remote、unknown；experience\_level 限 intern\_apprentice、early、mid、advanced、unknown。\end{minipage}
 \end{table}
 \begin{table}[!htbp]\centering
 \fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont

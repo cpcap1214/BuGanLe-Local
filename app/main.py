@@ -32,6 +32,7 @@ async def lifespan(app):
  mongo.admin.command('ping')
  events.create_index('event_id',unique=True)
  events.create_index([('event',ASCENDING),('timestamp',ASCENDING)])
+ events.create_index([('person_id',ASCENDING),('timestamp',ASCENDING)])
  worker=threading.Thread(target=deliver_loop,daemon=True);worker.start()
  from .resume_bridge import service as resume_service
  async with resume_service.router.lifespan_context(resume_service):
