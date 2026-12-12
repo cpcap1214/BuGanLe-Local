@@ -1,0 +1,42 @@
+\subsection{一般使用者與營運操作}
+\texttt{:uid} 取自 session，其餘參數由 psycopg 綁定。
+
+\heading{U1：搜尋可應徵的職缺}
+依關鍵字查職稱與公司，只顯示 active，依時間及 ID 分頁。
+\begin{lstlisting}
+SELECT j.job_id,c.company_name,j.title FROM job j
+JOIN company c USING(company_id)
+WHERE j.status='active'
+AND (j.title ILIKE :keyword OR c.company_name ILIKE :keyword)
+ORDER BY j.first_seen_at DESC,j.job_id LIMIT 30 OFFSET :offset;
+\end{lstlisting}
+\heading{U2：查看收藏清單}
+收藏頁保留 inactive，讓使用者知道原先的工作已下架。
+\begin{lstlisting}
+SELECT j.job_id,j.title,j.status FROM job_preference p
+JOIN job j USING(job_id)
+WHERE p.user_id=:uid AND p.state='saved'
+ORDER BY p.updated_at DESC,j.job_id;
+\end{lstlisting}
+\heading{U3：收藏或隱藏職缺}
+以複合 PK 及 UPSERT 維持一種目前狀態。
+\begin{lstlisting}
+INSERT INTO job_preference(user_id,job_id,state,reason_code)
+VALUES(:uid,:job_id,:state,:reason)
+ON CONFLICT(user_id,job_id) DO UPDATE SET state=EXCLUDED.state,
+reason_code=EXCLUDED.reason_code,updated_at=clock_timestamp();
+\end{lstlisting}
+\heading{U4：查看追蹤公司的職缺}
+追蹤公司的工作仍排除個人隱藏狀態。
+\begin{lstlisting}
+SELECT j.job_id,j.title FROM company_follow f JOIN job j USING(company_id)
+WHERE f.user_id=:uid AND j.status='active'
+AND NOT EXISTS(SELECT 1 FROM job_preference p
+ WHERE p.user_id=f.user_id AND p.job_id=j.job_id AND p.state='hidden');
+\end{lstlisting}
+\heading{U5：Admin 修改或下架職缺}
+只有 Admin 可更新，revision 避免舊畫面覆蓋。下架保留收藏與工作紀錄。
+\begin{lstlisting}
+UPDATE job SET title=:title,status=:status,revision=revision+1
+WHERE job_id=:job_id AND revision=:read_revision RETURNING revision;
+\end{lstlisting}

@@ -1,0 +1,70 @@
+% !LW recipe = Tectonic
+\documentclass[12pt,a4paper]{article}
+\input{format}
+\renewcommand{\lstlistingname}{程式碼}
+\lstset{basicstyle=\ttfamily\fontsize{9.5}{11.5}\selectfont,aboveskip=5pt,belowskip=5pt,belowcaptionskip=4pt,columns=fullflexible,keepspaces=true}
+\setlength{\intextsep}{4pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{1pt}
+\begin{document}
+\title{資料庫管理（115-1）\\[5pt]期末專案完整報告\\[8pt]不幹了 BuGanLe：職缺搜尋與個人化推薦系統}
+\author{第 19 組\\[4pt]
+資管三\quad 陳鼎元\quad B13705020\\
+資管三\quad 蔡承叡\quad B13705023\\
+資管三\quad 鍾心哲\quad B13705024\\
+資管三\quad 蔡冠毅\quad B13705029}
+\date{2026 年 12 月 6 日\\[3pt]\small 專案程式碼：\url{https://github.com/cpcap1214/BuGanLe-Local}}
+\maketitle
+\section{系統分析}
+找工作時，常常要開很多家公司的網站，分別看有沒有適合自己的職缺。即使名稱差不多，工作內容、技能要求和地點也可能不同，使用者還是需要一筆一筆比較，看到有興趣的工作後，也不容易一起整理。
+
+所以我這次做的專案是「不幹了 BuGanLe」，把公司官網的職缺整理在同一個地方，讓使用者搜尋工作、設定求職方向、查看推薦，並收藏或隱藏職缺。找到想申請的工作後，可以直接帶進履歷編輯器，進行適配度檢查與客製，減少反覆整理資料的時間。
+\clearpage
+\input{sections/functions}
+\clearpage
+\section{系統設計}
+\subsection{ER Diagram}
+這次把公司、職缺、技能、職務分類、帳號與職涯資料分成六個 entity。圖~\ref{fig:er-catalog} 表示公司與職缺，圖~\ref{fig:er-user} 表示個人資料與偏好。兩張圖中同名的 entity 代表同一份資料。底線是 key，雙橢圓是多值屬性，關係本身的屬性則接在菱形上。
+
+一家公司可以有零到多筆職缺，每筆職缺一定只屬於一家公司。職缺可有多個地點，與技能及職務分類也都是 M:N，分類完成後，再把對應的技能與職務存進關係表。
+\begin{figure}[H]\centering
+\resizebox{0.98\textwidth}{!}{\input{figures/er_catalog}}
+\caption{公司、職缺與分類的 ER Diagram}\label{fig:er-catalog}
+\end{figure}
+\clearpage
+使用者註冊後，系統會保存帳號名稱、密碼雜湊與建立時間，也會一起建立空白的職涯資料，所以帳號與 CAREER\_PROFILE 是 1:1。User／Admin 表示這個帳號有哪些使用權限。
+
+使用者可以分別設定技能、目標職務與偏好城市。PREFERS 記錄收藏或隱藏、原因與修改時間，FOLLOWS 記錄追蹤的公司與開始時間。兩者都是 M:N，同一位使用者對同一筆職缺最多只有一種目前狀態。
+\begin{figure}[H]\centering
+\resizebox{0.98\textwidth}{!}{\input{figures/er_user}}
+\caption{使用者、職涯資料與偏好的 ER Diagram}\label{fig:er-user}
+\end{figure}
+\clearpage
+\subsection{Relational Database Schema Diagram}
+POSTS 是 1:N，所以 company\_id 放入 JOB 當 FK。CAREER\_PROFILE.user\_id 同時是 PK 和 FK。M:N 關係以兩端 key 組成複合 PK。Role、Location、Preferred\_city 則各自拆表。圖中底線為 PK，箭頭由 FK 指向被參照的 key。
+\begin{figure}[H]\centering
+\resizebox{0.92\textwidth}{!}{\input{figures/schema}}
+\caption{十五張核心表的 relational schema}\label{fig:schema}
+\end{figure}
+JOB 另有 Unique(source\_key, source\_job\_id)。公司、技能與職務名稱集中在字典表，以代號連結。職缺下架保留原列，讓收藏紀錄仍能查到。
+\clearpage
+\input{dictionaries/all}
+\input{sections/support}
+\clearpage
+\input{sections/normalization}
+\clearpage
+\section{系統實作}
+\input{sections/architecture_data}
+\clearpage
+\input{sections/user_sql}
+\clearpage
+\input{sections/analysis_sql}
+\clearpage
+\input{sections/nosql}
+\clearpage
+\input{sections/performance}
+\clearpage
+\input{sections/concurrency}
+\clearpage
+\input{sections/results}
+\end{document}

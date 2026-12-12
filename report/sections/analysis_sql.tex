@@ -1,0 +1,34 @@
+\subsection{資料分析}
+這邊用五項查詢整理職缺與使用情況。A1 至 A4 用 PostgreSQL，A5 用 MongoDB。
+
+\heading{A1：各公司的有效職缺數}
+從公司做 LEFT JOIN，保留零筆有效工作的公司。查詢結果中 Micron 543 筆、聯發科 437 筆、Lam Research 279 筆，可以比較各公司的職缺數量。
+\begin{lstlisting}
+SELECT c.company_name,count(j.job_id) FILTER(WHERE j.status='active') AS jobs
+FROM company c LEFT JOIN job j USING(company_id)
+GROUP BY c.company_id ORDER BY jobs DESC;
+\end{lstlisting}
+\heading{A2：使用者為什麼隱藏職缺}
+隱藏原因一起統計次數與人數。職務不符為 45 筆、5 人，公司不符為 24 筆、5 人，可以用來調整職務與公司的偏好設定。
+\begin{lstlisting}
+SELECT reason_code,count(*) AS hidden_count,
+count(DISTINCT user_id) AS users
+FROM job_preference WHERE state='hidden'
+GROUP BY reason_code ORDER BY hidden_count DESC;
+\end{lstlisting}
+\heading{A3：有效職缺最常需要哪些技能}
+技能關係接回有效工作後彙總。跨部門協作有 2,399 筆、溝通表達 1,707 筆、問題解決 1,538 筆，可用來整理常見技能與推薦原因。
+\begin{lstlisting}
+SELECT s.skill_name,count(DISTINCT j.job_id) AS jobs
+FROM skill s JOIN job_skill js USING(skill_id) JOIN job j USING(job_id)
+WHERE j.status='active' GROUP BY s.skill_id
+ORDER BY jobs DESC LIMIT 10;
+\end{lstlisting}
+\heading{A4：已下架工作影響多少收藏}
+依公司統計下架與仍保留的收藏。查詢結果中 Deloitte 有 34 筆下架工作、12 筆收藏，Google 有 241 筆、9 筆收藏，所以收藏頁會顯示職缺目前的狀態，讓使用者知道工作已經關閉。
+\begin{lstlisting}
+SELECT c.company_name,count(DISTINCT j.job_id) AS jobs,
+count(p.user_id) AS saves FROM company c JOIN job j USING(company_id)
+LEFT JOIN job_preference p ON p.job_id=j.job_id AND p.state='saved'
+WHERE j.status='inactive' GROUP BY c.company_id ORDER BY saves DESC;
+\end{lstlisting}

@@ -1,0 +1,12 @@
+\section{成果整理}
+這次完成了從搜尋職缺、設定求職方向、收藏與追蹤，到編輯和客製履歷的流程。使用者可以在同一個地方整理想找的工作，看到有興趣的職缺後，就接著準備履歷。資料庫把各自獨立的技能、職務與地點拆開保存，也加入索引、查詢改寫與版本檢查。實測可以看到查詢時間縮短，同時修改資料時也能保留正確的版本。MongoDB 和 PostHog 則記錄使用過程，之後可以根據實際操作繼續調整推薦和資料整理方式。
+
+\heading{資料來源與統計期間}
+職缺、分類與收藏分析使用 2026/12/5 的資料，職缺來源為各公司的公開招募網站。MongoDB 事件分析使用 2026/12/6 的操作紀錄，推薦與改寫量測於 12/6 至 12/7 進行，保留主鍵的反向索引比較於 12/12 進行。PostHog 統計期間列在行為分析中。
+\begingroup\footnotesize
+\begin{itemize}[itemsep=1pt,topsep=2pt]
+\item PostgreSQL 18，Partial Indexes：\url{https://www.postgresql.org/docs/18/indexes-partial.html}。
+\item MongoDB，Data Modeling：\url{https://www.mongodb.com/docs/manual/data-modeling/}。
+\item PostHog，SQL／HogQL：\url{https://posthog.com/docs/sql}。
+\end{itemize}
+\endgroup

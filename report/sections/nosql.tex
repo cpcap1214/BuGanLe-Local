@@ -1,0 +1,34 @@
+\subsection{NoSQL 與 PostHog 行為分析}
+\heading{A5：MongoDB 的事件次數與人數}
+查看工作會記 job\_id，追蹤公司會記 company\_id，登入則不需要職缺欄位。每個操作要記的內容不太一樣，所以這邊用 MongoDB 保存事件。共同欄位是 event\_id、event、timestamp、person\_id 和 properties。次數包含訪客操作，人數則統計有 person\_id 的使用者。
+\begin{lstlisting}[language={}]
+db.events.aggregate([
+ {$match: {"properties.environment": "local"}},
+ {$group: {_id: "$event", count: {$sum: 1},
+           people: {$addToSet: "$person_id"}}},
+ {$project: {count: 1,
+   people: {$size: {$setDifference: ["$people", [null]]}}}},
+ {$sort: {count: -1}}
+]);
+\end{lstlisting}
+這項分析使用 337 筆操作事件。透過這項查詢，可以看各種操作發生幾次、有多少人使用。收藏狀態保存在 PostgreSQL，操作紀錄送到 MongoDB。event\_id 有 unique index，重送時會更新同一筆事件，另外也替 event、timestamp 建立索引。
+
+\heading{PostHog 網站行為分析}
+網站使用 PostHog 收集查看、收藏與官方連結點擊，並以 HogQL 查詢事件及 properties。下面統計網站在臺北時間 2026/11/5 00:00 起、12/5 00:00 前的操作，SQL 使用換算後的 UTC 時間。
+\begin{lstlisting}
+SELECT countIf(event='job_viewed') AS views,
+ uniqIf(person_id,event='job_viewed') AS viewers,
+ countIf(event='job_source_opened') AS source_clicks,
+ countIf(event='job_saved') AS saves
+FROM events
+WHERE timestamp >= toDateTime('2026-11-04 16:00:00')
+ AND timestamp < toDateTime('2026-12-04 16:00:00')
+ AND properties.app='buganle_web'
+ AND properties.environment='production';
+\end{lstlisting}
+\begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabular}{@{}rrrr@{}}\toprule
+職缺查看 & 查看人數 & 官方連結點擊 & 收藏\\\midrule
+298 & 79 & 45 & 10\\\bottomrule
+\end{tabular}\caption{PostHog 網站事件統計}
+\end{table}

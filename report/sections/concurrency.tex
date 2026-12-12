@@ -1,0 +1,30 @@
+\subsection{交易管理與併行控制}
+\heading{個人資料的版本檢查}
+使用者可能同時開兩個畫面，所以職涯資料會用 revision 記錄版本。先保存的畫面把版本加一，另一個畫面送出舊版本時，就會收到 409 並重新讀取。版本檢查、主資料與技能、職務、城市都在同一個 transaction 更新，有任何一項失敗就一起回滾。
+\begin{lstlisting}
+BEGIN;
+UPDATE career_profile
+SET current_title=:title,revision=revision+1,updated_at=clock_timestamp()
+WHERE user_id=:uid AND revision=:read_revision RETURNING revision;
+-- Backend: zero rows => ROLLBACK and HTTP 409.
+DELETE FROM user_skill WHERE user_id=:uid;
+INSERT INTO user_skill(user_id,skill_id)
+SELECT :uid,unnest(:skill_ids::text[]);
+COMMIT;
+\end{lstlisting}
+求職文件用 updated\_at 檢查，履歷與經歷用 revision。實測兩個 client 同時修改同一版本，分別得到 200 與 409。送入不存在的技能時，主資料版本也一起回滾。
+
+\heading{收藏與隱藏的舊操作保護}
+同一帳號對同一職缺的操作，用 advisory lock 依序處理，再以複合 PK 和 UPSERT 保存狀態。取消收藏加上 state='saved'，另一個畫面已改成 hidden 的資料就會保留。
+\begin{lstlisting}
+DELETE FROM job_preference
+WHERE user_id=:uid AND job_id=:job_id AND state='saved';
+\end{lstlisting}
+
+\heading{跨資料庫的事件傳送}
+偏好更新與 event\_outbox 在同一個 PostgreSQL transaction 寫入，worker 再分批送 MongoDB，成功後標記 delivered\_at。MongoDB 以 event\_id 做 unique upsert，即使送達後標記失敗，再次傳送也只會保存同一筆事件。
+\begin{lstlisting}
+SELECT * FROM event_outbox WHERE delivered_at IS NULL
+ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED;
+\end{lstlisting}
+爬蟲對同一來源取得 transaction advisory lock，完整同步後才標示下架。履歷背景任務保存版本 snapshot，並用 lease 與 heartbeat 記錄執行狀態。建立帳號時一起新增權限與職涯資料。個人子表採 CASCADE，公司與分類則用 RESTRICT 保留職缺參照。

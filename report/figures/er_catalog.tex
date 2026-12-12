@@ -1,0 +1,66 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+ent/.style={draw,fill=white,minimum width=2.55cm,minimum height=.55cm,inner sep=3pt,font=\ttfamily\fontsize{9}{10}\selectfont},
+rel/.style={draw,fill=white,diamond,aspect=2.7,inner sep=2pt,font=\ttfamily\fontsize{8.5}{9.5}\selectfont},
+attr/.style={draw,fill=white,ellipse,inner xsep=4pt,inner ysep=3pt,font=\ttfamily\fontsize{9}{10}\selectfont},
+multi/.style={attr,double,double distance=1.2pt},
+card/.style={fill=white,inner sep=1pt,font=\fontsize{8}{9}\selectfont}]
+\node[ent] (company) at (8,8.6) {COMPANY};
+\node[attr] (company-company_id) at (4.4,8.6) {\underline{company\_id}};
+\node[attr] (company-company_name) at (11.7,8.6) {company\_name};
+\node[rel] (posts) at (8,6.8) {POSTS};
+\node[attr] (job-revision) at (8,2.1) {revision};
+\node[ent] (job) at (8,4.2) {JOB};
+\node[attr,anchor=east] (job-job_id) at (4.2,7) {\underline{job\_id}};
+\node[attr,anchor=east] (job-source_key) at (4.2,6) {source\_key};
+\node[attr,anchor=east] (job-source_job_id) at (4.2,5) {source\_job\_id};
+\node[attr,anchor=east] (job-title) at (4.2,4) {title};
+\node[attr,anchor=east] (job-description) at (4.2,3) {description};
+\node[attr,anchor=east] (job-apply_url) at (4.2,2) {apply\_url};
+\node[attr,anchor=east] (job-company_id) at (4.2,1) {company\_id};
+\node[attr,anchor=west] (job-job_type) at (11.6,7) {job\_type};
+\node[attr,anchor=west] (job-work_mode) at (11.6,6) {work\_mode};
+\node[attr,anchor=west] (job-experience_level) at (11.6,5) {experience\_level};
+\node[attr,anchor=west] (job-status) at (11.6,4) {status};
+\node[attr,anchor=west] (job-posted_at) at (11.6,3) {posted\_at};
+\node[attr,anchor=west] (job-first_seen_at) at (11.6,2) {first\_seen\_at};
+\node[attr,anchor=west] (job-last_seen_at) at (11.6,1) {last\_seen\_at};
+\node[multi] (job-city_name) at (8,0.6) {Location (city\_name)};
+\node[rel] (requires) at (4.8,0) {REQUIRES};
+\node[rel] (classified) at (11.2,0) {CLASSIFIED\_AS};
+\node[ent] (skill) at (4.8,-1.35) {SKILL};
+\node[ent] (occupation) at (11.2,-1.35) {OCCUPATION};
+\node[attr] (skill-skill_id) at (2.7,-2.55) {\underline{skill\_id}};
+\node[attr] (skill-skill_name) at (6,-2.55) {skill\_name};
+\node[attr] (occupation-occupation_id) at (10,-2.55) {\underline{occupation\_id}};
+\node[attr] (occupation-occupation_name) at (14,-2.55) {occupation\_name};
+\begin{scope}[on background layer]
+\draw (company) -- (company-company_id);
+\draw (company) -- (company-company_name);
+\draw (company) -- node[card,right] {(0,N)} (posts);
+\draw (job) -- node[card,right] {(1,1)} (posts);
+\draw (job) -- (job-revision);
+\draw (job.west) -- (job-job_id.east);
+\draw (job.west) -- (job-source_key.east);
+\draw (job.west) -- (job-source_job_id.east);
+\draw (job.west) -- (job-title.east);
+\draw (job.west) -- (job-description.east);
+\draw (job.west) -- (job-apply_url.east);
+\draw (job.west) -- (job-company_id.east);
+\draw (job.east) -- (job-job_type.west);
+\draw (job.east) -- (job-work_mode.west);
+\draw (job.east) -- (job-experience_level.west);
+\draw (job.east) -- (job-status.west);
+\draw (job.east) -- (job-posted_at.west);
+\draw (job.east) -- (job-first_seen_at.west);
+\draw (job.east) -- (job-last_seen_at.west);
+\draw (job.south) -- (job-city_name);
+\draw (job.south west) -- node[card,right] {(0,N)} (requires);
+\draw (job.south east) -- node[card,left] {(0,N)} (classified);
+\draw (skill) -- node[card,right] {(0,N)} (requires);
+\draw (occupation) -- node[card,right] {(0,N)} (classified);
+\draw (skill) -- (skill-skill_id);
+\draw (skill) -- (skill-skill_name);
+\draw (occupation) -- (occupation-occupation_id);
+\draw (occupation) -- (occupation-occupation_name);
+\end{scope}
+\end{tikzpicture}

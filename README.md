@@ -4,6 +4,13 @@
 
 ![本機職缺頁面](docs/images/desktop.png)
 
+## 期末書面報告
+
+- [查看完整報告 PDF（20 頁）](report/BuGanLe_final_report.pdf)
+- [報告原始檔、重建方式與效能比較](report/README.md)
+
+報告首頁也附有本儲存庫連結。原始檔包含 LaTeX、ER 與 schema 圖、資料字典、SQL 與實測查詢計畫，方便組員一起修改。
+
 ## 本地部署
 
 需要 Git、Docker Engine，以及 Docker Compose v2.24.0 以上。macOS 或 Windows 可以安裝 Docker Desktop，開啟後再執行下面的指令。Windows 建議在 WSL 2 的 Linux 終端機操作。使用 Docker Desktop 時不需要另外安裝 Python、Node.js、PostgreSQL 或 MongoDB。

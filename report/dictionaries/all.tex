@@ -1,0 +1,200 @@
+\subsection{Data Dictionary}
+以下為核心資料表的欄位與限制。複合 PK／UQ 整組唯一，FK 的 ON UPDATE 均為 NO ACTION。timestamptz 含時區。
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK & Not Null & \\
+\texttt{username} & 登入帳號 & \texttt{text} & UQ & Not Null & \\
+\texttt{display\_\allowbreak{}name} & 顯示名稱 & \texttt{text} &  & Not Null & \\
+\texttt{password\_\allowbreak{}hash} & 密碼雜湊 & \texttt{text} &  & Not Null & \\
+\texttt{created\_\allowbreak{}at} & 建立時間 & \texttt{timestamptz} &  & Not Null & \\
+\bottomrule\end{tabularx}
+\caption{\texttt{USER\_\allowbreak{}ACCOUNT} 的欄位資訊}\label{tab:user_account}
+\vspace{2pt}\begin{minipage}{\textwidth}username 有 Unique。密碼以 salt 與 PBKDF2-SHA256 雜湊。user\_id 預設 UUID，created\_at 預設 now()。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: USER\_ACCOUNT\newline(user\_id) & Not Null & \\
+\texttt{role} & 使用權限 & \texttt{text} & PK & Not Null & User, Admin\\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{USER\_\allowbreak{}ROLE} 的欄位資訊}\label{tab:user_role}
+\vspace{2pt}\begin{minipage}{\textwidth}role 限 User、Admin。建帳時給 User，Admin 為額外權限。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: USER\_ACCOUNT\newline(user\_id) & Not Null & \\
+\texttt{current\_\allowbreak{}title} & 目前職稱 & \texttt{text} &  & Not Null & \\
+\texttt{experience\_\allowbreak{}range} & 年資區間 & \texttt{text} &  & Not Null & \\
+\texttt{preferred\_\allowbreak{}work\_\allowbreak{}mode} & 偏好模式 & \texttt{text} &  & Not Null & 見說明\\
+\texttt{revision} & 修改版本 & \texttt{integer} &  & Not Null & \\
+\texttt{updated\_\allowbreak{}at} & 修改時間 & \texttt{timestamptz} &  & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{CAREER\_\allowbreak{}PROFILE} 的欄位資訊}\label{tab:career_profile}
+\vspace{2pt}\begin{minipage}{\textwidth}預設空職稱、none 年資、any 模式及 revision=1。模式 CHECK 限 any、onsite、hybrid、remote。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{company\_\allowbreak{}id} & 公司代號 & \texttt{text} & PK & Not Null & \\
+\texttt{company\_\allowbreak{}name} & 公司名稱 & \texttt{text} &  & Not Null & \\
+\bottomrule\end{tabularx}
+\caption{\texttt{COMPANY} 的欄位資訊}\label{tab:company}
+\end{table}
+\clearpage
+\subsection*{Data Dictionary（2/4）}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{job\_\allowbreak{}id} & 職缺代號 & \texttt{text} & PK & Not Null & \\
+\texttt{company\_\allowbreak{}id} & 公司代號 & \texttt{text} & FK: COMPANY\newline(company\_id) & Not Null & \\
+\texttt{source\_\allowbreak{}key} & 來源代號 & \texttt{text} &  & Not Null & \\
+\texttt{source\_\allowbreak{}job\_\allowbreak{}id} & 來源職缺代號 & \texttt{text} &  & Not Null & \\
+\texttt{title} & 職缺名稱 & \texttt{text} &  & Not Null & \\
+\texttt{description} & 職缺說明 & \texttt{text} &  & Not Null & \\
+\texttt{apply\_\allowbreak{}url} & 應徵網址 & \texttt{text} &  & Not Null & \\
+\texttt{job\_\allowbreak{}type} & 職缺類型 & \texttt{text} &  & Not Null & \\
+\texttt{work\_\allowbreak{}mode} & 工作模式 & \texttt{text} &  & Not Null & \\
+\texttt{experience\_\allowbreak{}level} & 年資分類 & \texttt{text} &  & Not Null & \\
+\texttt{status} & 刊登狀態 & \texttt{text} &  & Not Null & active, inactive\\
+\texttt{posted\_\allowbreak{}at} & 刊登時間 & \texttt{timestamptz} &  & Nullable & \\
+\texttt{first\_\allowbreak{}seen\_\allowbreak{}at} & 首次收錄 & \texttt{timestamptz} &  & Not Null & \\
+\texttt{last\_\allowbreak{}seen\_\allowbreak{}at} & 最近確認 & \texttt{timestamptz} &  & Not Null & \\
+\texttt{revision} & 修改版本 & \texttt{integer} &  & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: company\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{JOB} 的欄位資訊}\label{tab:job}
+\vspace{2pt}\begin{minipage}{\textwidth}另有 Unique(source\_key, source\_job\_id)。status 限 active、inactive。類型與模式由 API 驗證，revision 預設 1。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{job\_\allowbreak{}id} & 職缺代號 & \texttt{text} & PK, FK: JOB\newline(job\_id) & Not Null & \\
+\texttt{city\_\allowbreak{}name} & 地點名稱 & \texttt{text} & PK & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: job\_id CASCADE}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{JOB\_\allowbreak{}LOCATION} 的欄位資訊}\label{tab:job_location}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{skill\_\allowbreak{}id} & 技能代號 & \texttt{text} & PK & Not Null & \\
+\texttt{skill\_\allowbreak{}name} & 技能名稱 & \texttt{text} &  & Not Null & \\
+\bottomrule\end{tabularx}
+\caption{\texttt{SKILL} 的欄位資訊}\label{tab:skill}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{occupation\_\allowbreak{}id} & 職務代號 & \texttt{text} & PK & Not Null & \\
+\texttt{occupation\_\allowbreak{}name} & 職務名稱 & \texttt{text} &  & Not Null & \\
+\bottomrule\end{tabularx}
+\caption{\texttt{OCCUPATION} 的欄位資訊}\label{tab:occupation}
+\end{table}
+\clearpage
+\subsection*{Data Dictionary（3/4）}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: CAREER\_PROFILE\newline(user\_id) & Not Null & \\
+\texttt{skill\_\allowbreak{}id} & 技能代號 & \texttt{text} & PK, FK: SKILL\newline(skill\_id) & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE，skill\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{USER\_\allowbreak{}SKILL} 的欄位資訊}\label{tab:user_skill}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{job\_\allowbreak{}id} & 職缺代號 & \texttt{text} & PK, FK: JOB\newline(job\_id) & Not Null & \\
+\texttt{skill\_\allowbreak{}id} & 技能代號 & \texttt{text} & PK, FK: SKILL\newline(skill\_id) & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: job\_id CASCADE，skill\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{JOB\_\allowbreak{}SKILL} 的欄位資訊}\label{tab:job_skill}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: CAREER\_PROFILE\newline(user\_id) & Not Null & \\
+\texttt{occupation\_\allowbreak{}id} & 職務代號 & \texttt{text} & PK, FK: OCCUPATION\newline(occupation\_id) & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE，occupation\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{USER\_\allowbreak{}TARGET\_\allowbreak{}ROLE} 的欄位資訊}\label{tab:user_target_role}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{job\_\allowbreak{}id} & 職缺代號 & \texttt{text} & PK, FK: JOB\newline(job\_id) & Not Null & \\
+\texttt{occupation\_\allowbreak{}id} & 職務代號 & \texttt{text} & PK, FK: OCCUPATION\newline(occupation\_id) & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: job\_id CASCADE，occupation\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{JOB\_\allowbreak{}ROLE} 的欄位資訊}\label{tab:job_role}
+\end{table}
+\clearpage
+\subsection*{Data Dictionary（4/4）}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: CAREER\_PROFILE\newline(user\_id) & Not Null & \\
+\texttt{city\_\allowbreak{}name} & 地點名稱 & \texttt{text} & PK & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{PREFERRED\_\allowbreak{}CITY} 的欄位資訊}\label{tab:preferred_city}
+\vspace{2pt}\begin{minipage}{\textwidth}沒有資料表示不限地點。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: USER\_ACCOUNT\newline(user\_id) & Not Null & \\
+\texttt{job\_\allowbreak{}id} & 職缺代號 & \texttt{text} & PK, FK: JOB\newline(job\_id) & Not Null & \\
+\texttt{state} & 偏好狀態 & \texttt{text} &  & Not Null & saved, hidden\\
+\texttt{reason\_\allowbreak{}code} & 隱藏原因 & \texttt{text} &  & Nullable & \\
+\texttt{updated\_\allowbreak{}at} & 修改時間 & \texttt{timestamptz} &  & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE，job\_id CASCADE}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{JOB\_\allowbreak{}PREFERENCE} 的欄位資訊}\label{tab:job_preference}
+\vspace{2pt}\begin{minipage}{\textwidth}state 限 saved、hidden。saved 的原因必須 NULL，hidden 必填。原因限 wrong\_role、wrong\_skills、wrong\_location、wrong\_seniority、wrong\_company、other。updated\_at 預設 now()。\end{minipage}
+\end{table}
+\begin{table}[H]\centering
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X@{}}
+\toprule Column Name & Meaning & Data Type & Key & Constraint & Domain\\\midrule
+\texttt{user\_\allowbreak{}id} & 使用者代號 & \texttt{uuid} & PK, FK: USER\_ACCOUNT\newline(user\_id) & Not Null & \\
+\texttt{company\_\allowbreak{}id} & 公司代號 & \texttt{text} & PK, FK: COMPANY\newline(company\_id) & Not Null & \\
+\texttt{followed\_\allowbreak{}at} & 追蹤時間 & \texttt{timestamptz} &  & Not Null & \\
+\midrule\multicolumn{6}{@{}p{\textwidth}@{}}{On Delete: user\_id CASCADE，company\_id RESTRICT}\\
+\bottomrule\end{tabularx}
+\caption{\texttt{COMPANY\_\allowbreak{}FOLLOW} 的欄位資訊}\label{tab:company_follow}
+\vspace{2pt}\begin{minipage}{\textwidth}followed\_at 預設 now()，取消追蹤只刪除此關係。\end{minipage}
+\end{table}

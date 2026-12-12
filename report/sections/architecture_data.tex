@@ -1,0 +1,20 @@
+\subsection{前後端架構與資料建置}
+前端使用 React 與 TypeScript，瀏覽器以 HTTP 與 JSON 呼叫 FastAPI。後端檢查 session、權限及輸入，再以 psycopg 執行參數化 SQL。個人資料依登入帳號隔離，使用者可以從不同畫面讀取同一份資料。
+
+職缺從公司公開招募網站取得，來源 adapter 統一代號、內容、地點及網址。缺少的刊登時間保留 NULL，模式不明則為 unknown。同步時先確認分頁與抓取完整性，再更新內容或標示下架。
+
+\begin{table}[H]\centering\fontsize{10}{12}\selectfont\renewcommand{\baselinestretch}{1}\selectfont
+\begin{tabular}{@{}lr@{\qquad}lr@{}}\toprule
+資料表 & 筆數 & 資料表 & 筆數\\\midrule
+job（有效職缺） & 4,965 & company & 99\\
+job\_skill & 31,955 & job\_role & 5,370\\
+job\_location & 5,672 & skill & 255\\
+occupation & 12 & & \\\bottomrule
+\end{tabular}\caption{職缺與分類資料的統計}
+\end{table}
+同一筆職缺可以對應多個技能、職務與地點，所以這些關係各自存成獨立資料列。例如 4,965 筆有效職缺共有 31,955 筆技能關係，可以用來查詢工作需要哪些技能，或反過來找出符合使用者技能的工作。
+
+\subsection{推薦與履歷的實作}
+推薦依職務、技能、工作條件與多樣性計算，列出符合原因，同一家公司最多出現兩筆，讓使用者可以比較不同公司的工作。收藏與隱藏紀錄也會影響後續推薦。
+
+履歷編輯器讓使用者保存經歷、切換五種模板及匯出 PDF，並透過 SQLite 保存文件版本。選定職缺後，可以進行 AI 改寫、適配度分析與批量客製，把找工作和準備履歷接在同一個流程。

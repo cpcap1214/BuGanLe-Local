@@ -1,0 +1,64 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+ent/.style={draw,fill=white,minimum width=2.55cm,minimum height=.55cm,inner sep=3pt,font=\ttfamily\fontsize{9}{10}\selectfont},
+rel/.style={draw,fill=white,diamond,aspect=2.7,inner sep=2pt,font=\ttfamily\fontsize{8.5}{9.5}\selectfont},
+attr/.style={draw,fill=white,ellipse,inner xsep=4pt,inner ysep=3pt,font=\ttfamily\fontsize{9}{10}\selectfont},
+multi/.style={attr,double,double distance=1.2pt},
+card/.style={fill=white,inner sep=1pt,font=\fontsize{8}{9}\selectfont}]
+\node[attr] (user-username) at (4,11.6) {username};
+\node[attr] (user-password_hash) at (12,11.6) {password\_hash};
+\node[attr] (profile-revision) at (8,1.3) {revision};
+\node[ent] (user) at (8,8.2) {USER\_ACCOUNT};
+\node[attr] (user-user_id) at (4,10.2) {\underline{user\_id}};
+\node[attr] (user-display_name) at (8,10.2) {display\_name};
+\node[attr] (user-created_at) at (12,10.2) {created\_at};
+\node[multi] (user-role) at (2.3,8.3) {Role (role)};
+\node[rel] (follows) at (3.5,6.3) {FOLLOWS};
+\node[ent] (company) at (0.4,6.3) {COMPANY};
+\node[attr] (follows-followed_at) at (3.5,4.9) {followed\_at};
+\node[rel] (prefers) at (13,6.3) {PREFERS};
+\node[ent] (job) at (16.1,6.3) {JOB};
+\node[attr] (prefers-state) at (11.9,8.5) {state};
+\node[attr] (prefers-reason_code) at (15.3,8.5) {reason\_code};
+\node[attr] (prefers-updated_at) at (15.3,4.9) {updated\_at};
+\node[rel] (owns) at (8,6) {OWNS};
+\node[ent] (profile) at (8,3.5) {CAREER\_PROFILE};
+\node[attr,anchor=east] (profile-user_id) at (4.3,3.7) {\underline{user\_id}};
+\node[attr,anchor=east] (profile-current_title) at (4.3,2.5) {current\_title};
+\node[attr,anchor=east] (profile-experience_range) at (4.3,1.3) {experience\_range};
+\node[attr,anchor=west] (profile-preferred_work_mode) at (10.5,3.6) {preferred\_work\_mode};
+\node[attr,anchor=west] (profile-updated_at) at (10.5,2.4) {updated\_at};
+\node[multi,anchor=west] (profile-city_name) at (11.2,1.2) {Preferred\_city (city\_name)};
+\node[rel] (has) at (4.8,-0.2) {HAS\_SKILL};
+\node[rel] (target) at (11.2,-0.2) {TARGETS};
+\node[ent] (skill) at (4.8,-1.6) {SKILL};
+\node[ent] (occupation) at (11.2,-1.6) {OCCUPATION};
+\begin{scope}[on background layer]
+\draw (user) -- (user-username);
+\draw (user) -- (user-password_hash);
+\draw (profile) -- (profile-revision);
+\draw (user.north west) -- (user-user_id);
+\draw (user.north) -- (user-display_name);
+\draw (user.north east) -- (user-created_at);
+\draw (user.west) -- (user-role);
+\draw (user.south west) -- node[card,above] {(0,N)} (follows);
+\draw (company) -- node[card,above] {(0,N)} (follows);
+\draw (follows) -- (follows-followed_at);
+\draw (user.south east) -- node[card,above] {(0,N)} (prefers);
+\draw (job) -- node[card,above] {(0,N)} (prefers);
+\draw (prefers) -- (prefers-state);
+\draw (prefers) -- (prefers-reason_code);
+\draw (prefers) -- (prefers-updated_at);
+\draw (user) -- node[card,right] {(1,1)} (owns);
+\draw (profile) -- node[card,right] {(1,1)} (owns);
+\draw (profile.west) -- (profile-user_id.east);
+\draw (profile.west) -- (profile-current_title.east);
+\draw (profile.west) -- (profile-experience_range.east);
+\draw (profile.east) -- (profile-preferred_work_mode.west);
+\draw (profile.east) -- (profile-updated_at.west);
+\draw (profile.east) -- (profile-city_name.west);
+\draw (profile.south west) -- node[card,right] {(0,N)} (has);
+\draw (profile.south east) -- node[card,left] {(0,N)} (target);
+\draw (skill) -- node[card,right] {(0,N)} (has);
+\draw (occupation) -- node[card,right] {(0,N)} (target);
+\end{scope}
+\end{tikzpicture}
