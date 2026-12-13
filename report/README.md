@@ -11,6 +11,7 @@ PDF 共 20 頁（課程上限），章節架構依照老師的期末報告範例
 | `main.tex`、`format.tex` | 主檔、首頁與排版設定 |
 | `sections/` | 系統功能、刪除策略、正規化、前端設計與前後端整合、NoSQL、資料來源、SQL、分析、索引、交易與併行控制、分工與心得 |
 | `figures/` | ER Diagram 與 relational schema 的圖形原始碼 |
+| `images/` | 附錄中的 Windows 部署與操作截圖 |
 | `dictionaries/` | 十五張核心表的資料字典 |
 | `sql/` | 資料表 DDL、查詢範例，以及第 3.3 節的分析指令 `analysis.sql` |
 | `tools/` | 分析執行（`run_analyses.py`）、推薦索引與收藏清單索引比較；`measure_rewrite.py`、`measure_reverse_with_primary_key.py` 是先前版本的補充比較，報告已不引用 |
