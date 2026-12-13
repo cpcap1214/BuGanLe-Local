@@ -6,7 +6,7 @@
 
 ## 期末書面報告
 
-- [查看完整報告 PDF（20 頁以內）](report/BuGanLe_final_report.pdf)
+- [查看完整報告 PDF（22 頁以內）](report/BuGanLe_final_report.pdf)
 - [報告原始檔、重建方式與效能比較](report/README.md)
 
 報告首頁也附有本儲存庫連結。原始檔包含 LaTeX、ER 與 schema 圖、資料字典、SQL 與實測查詢計畫，方便組員一起修改。
