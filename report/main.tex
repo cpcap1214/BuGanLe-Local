@@ -10,15 +10,32 @@
 \newcommand{\todo}[1]{\textcolor{red}{【待補】#1}}
 % 影片上傳到 YouTube 後，把下面換成 \url{https://youtu.be/...}
 \newcommand{\videolink}{\todo{YouTube 影片連結}}
+% 首頁採緊湊的標題區，保留摘要與正文的閱讀空間。
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \vspace{0.65em}
+    {\normalsize\lineskip 0.1em
+      \begin{tabular}[t]{c}\@author\end{tabular}\par}
+    \vspace{0.35em}
+    {\normalsize\@date\par}
+  \end{center}
+  \vspace{0.2em}
+}
+\makeatother
 \begin{document}
-\title{資料庫管理（115-1）\\[5pt]期末專案完整報告\\[8pt]不幹了 BuGanLe：職缺搜尋與個人化推薦系統}
-\author{第 19 組\\[4pt]
+\title{資料庫管理（115-1）\\[2pt]期末專案完整報告\\[3pt]不幹了 BuGanLe：職缺搜尋與個人化推薦系統}
+\author{第 19 組\\[2pt]
 資管三\quad 陳鼎元\quad B13705020\\
 資管三\quad 蔡承叡\quad B13705023\\
 資管三\quad 鍾心哲\quad B13705024\\
 資管三\quad 蔡冠毅\quad B13705029}
-\date{2026 年 12 月 14 日\\[3pt]\small GitHub 專案連結：\url{https://github.com/cpcap1214/BuGanLe-Local}\\展示影片連結：\videolink}
+\date{2026 年 12 月 14 日\\[3pt]\small \href{https://github.com/cpcap1214/BuGanLe-Local}{GitHub 專案連結}\quad 展示影片連結：\videolink}
 \maketitle
+{\centering\textbf{摘要}\par}
+不幹了 BuGanLe 整合公司官網職缺，提供搜尋、個人化推薦、收藏與履歷客製。我們以關聯資料庫整理職缺與求職偏好，並透過索引、SQL 改寫及交易控制，改善查詢效能與資料一致性。
+
 \section{系統分析}
 找工作時，常常要開很多家公司的網站，分別看有沒有適合自己的職缺。即使職稱差不多，工作內容、技能要求和地點也可能不同，求職者還是需要一筆一筆比較；看到有興趣的工作後，也不容易集中整理。
 
