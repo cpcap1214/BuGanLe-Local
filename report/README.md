@@ -2,7 +2,7 @@
 
 [查看完整報告 PDF](BuGanLe_final_report.pdf) · [返回專案首頁](../README.md)
 
-PDF 共 20 頁，正文為 11 pt。首頁附 GitHub 專案與展示影片（https://youtu.be/34-UY_0j7sg）連結，四位組員的分工與個人心得均已填入。
+PDF 共 20 頁，正文為 11 pt。首頁附 GitHub 專案與展示影片（https://youtu.be/8Ql4pnQ1ekc）連結，四位組員的分工與個人心得均已填入。
 
 ## 檔案
 
